@@ -2,7 +2,7 @@
 
 ```{admonition} In this chapter
 :class: tip
-What Linux is, how a command line differs from a graphical interface, what a terminal and a shell are, how a command is built, how files are organised in a single tree, how to describe a location with a path, and how to find help.
+What Linux is, how a command line differs from a graphical interface, what happens when you type a command, how a command is built, how files are organised in a single tree, how to describe a location with a path, and how to find help.
 ```
 
 ## What is Linux?
@@ -52,17 +52,32 @@ A GUI remains the better tool for looking at things, such as a crystal structure
 You want to copy 200 output files whose names end in `.log` into a folder called `backup`. In a GUI you create the folder, select the files among all the others, copy, open the folder and paste. On the command line you type `mkdir backup` and then `cp *.log backup`. With 2000 files, the commands are exactly the same.
 ```
 
-## Terminal, shell and kernel
+## What happens when you type a command?
 
-Three words are often mixed up. The terminal is the window in which you type. The shell is the program running inside that window: it reads your command, finds the right program and starts it. The kernel is the core of the operating system. It shares the processor, memory and disks among all running programs.
+Suppose you open a terminal, type `ls` and press Enter. A list of files appears. Three parts of the system worked together to make this happen:
+
+1. The terminal is the window. It passes on what you type and shows the text that comes back. It does not understand commands itself.
+2. The shell is the program inside that window. It reads `ls`, works out what you want, and starts the right program.
+3. The kernel is the core of the operating system. It controls the hardware, and here it reads the list of files from the disk.
+
+The answer then travels back the same way and appears in the window.
 
 ```{figure} figures/n1_shell.png
-:width: 95%
+:width: 90%
 
-What happens when you type a command. The shell stands between you and the operating system.
+The way of a command and its answer (simplified). The bottom row compares the parts with a restaurant.
 ```
 
-There are several shells. The most common on Linux is bash, which this course uses. Recent Macs start zsh by default; for the basics the two behave almost identically.
+It works like a restaurant. You sit at a table, which is where you order and where the food arrives. The waiter takes your order and understands what you mean. The kitchen does the work, but you never go in and speak to the cook. In the same way, you talk to the shell, and the shell passes your request on.
+
+```{admonition} What you need to remember
+:class: important
+The terminal is the window, and the shell is the program in it that understands your commands. You will use both words often. The kernel works in the background, and you will hardly meet it again in this course.
+```
+
+In everyday speech people often say "terminal", "shell" and "command line" as if they were the same thing. That is fine; if somebody asks you to open a terminal or a shell, do the same thing in both cases.
+
+There are several shells, just as there are several web browsers. This course uses bash, the most common one on Linux. Recent Macs start another one, called zsh. For the basics the two behave almost identically.
 
 When the shell is ready it shows a prompt, such as
 
@@ -155,7 +170,7 @@ Operating system, open source, distribution, graphical user interface (GUI), com
 ## Check your understanding
 
 1. Name one task that is easier in a GUI and one that is easier on the command line, and explain why.
-2. What is the difference between a terminal and a shell?
+2. You type `ls` and press Enter. What do the terminal, the shell and the kernel each do?
 3. In `ls -l results`, which part is the option and which the argument?
 4. You are in `/home/student/linux-lab/results`. Write a relative and an absolute path to `/home/student/linux-lab/data`.
 5. What do `cd ..`, `cd ~` and `cd /` do?
