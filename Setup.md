@@ -6,8 +6,8 @@ You need a terminal with a Unix-style shell. Choose the section that fits you, t
 |---|---|
 | A Windows computer | Install [Ubuntu on WSL2](#windows-ubuntu-on-wsl2) |
 | A Mac | Open the [Terminal](#mac-terminal); nothing to install |
-| A computer that runs Linux | Open a terminal; nothing to install |
-| An account on a Linux server | [Log in to the server](#linux-server) from any computer |
+| A Linux computer | Open a terminal; nothing to install |
+| An account on a remote server | [Connect with SSH](#remote-server-ssh) from any computer |
 
 If you have a server account, you can do Labs 1 to 6 there and do not need WSL2. A Linux system on your own computer is still useful, because it works without a network connection and you cannot disturb anyone else.
 
@@ -55,7 +55,9 @@ bash
 
 macOS may print a message saying that the default shell is now zsh. You can ignore it. Commands that exist only on Linux are marked in the labs.
 
-## Linux server
+## Remote server: SSH
+
+A remote server is a computer somewhere else, such as the cluster of a research group, that you use through the network. Research servers nearly always run Linux, so you only need a way to connect.
 
 You need the server address and a user name from your instructor or administrator. Many servers can be reached only from the campus network or through a VPN, so ask about this too.
 
