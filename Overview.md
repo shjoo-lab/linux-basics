@@ -1,18 +1,39 @@
 # Overview
 
-This short course introduces the Linux command line for students who will run simulations and handle research data. It starts from the first command and ends with submitting a calculation to a computing cluster. No previous experience is assumed.
+Learn to use Linux from zero. You need no experience, and nobody has to sit next to you.
 
-## How to use this site
+```{figure} notes/figures/n0_stages.png
+:width: 100%
 
-- Read the lecture note first, then work through the lab with the same number.
-- Labs are done in a real terminal, on Windows (through WSL2), Mac or Linux. Type the commands yourself rather than copying them; the mistakes you make on the way are part of learning.
-- Grey boxes show what to type. The text with a line on its left shows the output you should see. Dates, user names and process numbers will differ on your computer.
-- Some notes contain a practice terminal. It runs in your browser, so you can try commands before you install anything.
-- Exercises are at the end of each lab. Try them before opening the solution.
+Three stages. Each one adds a new place to work.
+```
 
-## Before the first lab
+| Stage | Lectures | You can ... | You need |
+|---|---|---|---|
+| 1. Your computer | 1 to 7 | move around, handle files and text, write scripts, set up Python | only your own computer |
+| 2. A remote server | 8 | log in to a server and move files | an account on a server |
+| 3. A cluster | 9 | run calculations through a job scheduler | an account on a cluster |
 
-1. Follow the [Setup](Setup.md) page for your operating system.
-2. Download the practice files, as described at the end of that page.
+## Start now
 
-Labs 8 and 9 also need an account on a remote server, and Lab 9 the PBS scheduler. Your instructor will give you the address and user name.
+Open [Lecture 1](notes/Note1.md). There is nothing to install yet: you type your first commands in the browser.
+
+After that, press **Next** at the bottom of each page. The pages are in the right order: a lecture, then its lab.
+
+## How each page works
+
+| You see | It means |
+|---|---|
+| A grey box | Type this in your terminal |
+| Text with a line on its left | What you should see. Dates, names and numbers will differ |
+| A dark blue terminal | Try commands right here in the browser |
+| A closed bar | Think first, then click to see the answer |
+
+```{admonition} Something looks wrong?
+:class: tip
+Everybody gets stuck. Keep the page [I Am Stuck](Stuck.md) open in a second tab.
+```
+
+## Are you ready for the next stage?
+
+At the end of Stage 1 there is a [challenge](Challenge.md) that checks your work automatically. If you can solve it without looking at the lectures, you are ready.

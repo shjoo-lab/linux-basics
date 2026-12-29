@@ -57,7 +57,10 @@ ls
 ```
 
 ```text
+$ cd linux-lab
+$ pwd
 /home/student/linux-lab
+$ ls
 README.txt  data  results  structures
 ```
 
@@ -72,13 +75,31 @@ ls
 ```
 
 ```text
+$ cd data
+$ pwd
 /home/student/linux-lab/data
+$ cd ../results
+$ pwd
 /home/student/linux-lab/results
+$ ls
 si_5.30.log  si_5.40.log  si_5.50.log  si_5.60.log
 si_5.35.log  si_5.45.log  si_5.55.log
 ```
 
 These files are the output of a calculation at seven lattice parameters. We use them throughout the course.
+
+:::{dropdown} What is this calculation about?
+You do not need chemistry to do the labs, but this is what the words mean:
+
+| Word | Meaning |
+|---|---|
+| Si | Silicon, the material of computer chips |
+| Lattice parameter | The size of the smallest repeating box of a crystal, in Angstrom |
+| Total energy | The energy of the crystal. The lowest value belongs to the most stable size |
+| SCF cycle | The computer improves its answer step by step. One step is a cycle |
+| Converged | The answer no longer changes, so it can be used |
+| Not converged | The computer gave up too early. Do not use the number |
+:::
 
 Three shortcuts save typing. `cd` alone always takes you home, `cd -` goes back to the previous directory, and `cd ..` goes up one level.
 
@@ -89,7 +110,10 @@ cd -
 ```
 
 ```text
+$ cd
+$ pwd
 /home/student
+$ cd -
 /home/student/linux-lab/results
 ```
 
@@ -120,7 +144,10 @@ cd README.txt
 ```
 
 ```text
+$ cd ~/linux-lab
+$ ls result
 ls: cannot access 'result': No such file or directory
+$ cd README.txt
 bash: cd: README.txt: Not a directory
 ```
 
@@ -146,7 +173,11 @@ pwd
 ```
 
 ```text
+$ cd ~/linux-lab/structures
+$ ls
 GaAs.xyz  MgO.xyz  NaCl.xyz  Si.xyz
+$ cd ../data
+$ pwd
 /home/student/linux-lab/data
 ```
 

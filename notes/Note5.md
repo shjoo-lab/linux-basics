@@ -187,4 +187,6 @@ Ctrl + C, then `kill PID`, and only then `kill -9 PID`.
 Whether its directory is in `PATH`.
 :::
 
+For more messages, see [I Am Stuck](../Stuck.md).
+
 Next: [Lab 5](../labs/Lab5.md), make your own command.

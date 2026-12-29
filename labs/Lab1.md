@@ -8,11 +8,15 @@ In this lab you open a real terminal and type your first commands.
 - Use tab completion and history to type less
 - Read error messages and find help
 
-Before you start, download the practice files as described on the [Setup](../Setup.md) page. Mac users: type `bash` first.
+You need a terminal and the practice files from the [Setup](../Setup.md) page. Open the terminal: **Ubuntu** on Windows, **Terminal** on Mac and Linux. Mac users: type `bash` first.
+
+When a grey box has several lines, type them one at a time and press Enter after each. The text below shows how your screen looks: lines with `$` are what you typed, and the others are the answers.
+
+If something goes wrong, open [I Am Stuck](../Stuck.md).
 
 ## First commands
 
-Open a terminal. Ask the computer who you are, then let it say something.
+Ask the computer who you are, then let it say something.
 
 ```bash
 whoami
@@ -20,7 +24,9 @@ echo "Hello, Linux!"
 ```
 
 ```text
+$ whoami
 student
+$ echo "Hello, Linux!"
 Hello, Linux!
 ```
 
@@ -55,7 +61,9 @@ ls -l linux-lab
 ```
 
 ```text
+$ ls linux-lab
 README.txt  data  results  structures
+$ ls -l linux-lab
 total 16
 -rw-r--r-- 1 student student  402 Dec 29 05:59 README.txt
 drwxr-xr-x 2 student student 4096 Dec 29 05:59 data
@@ -88,9 +96,13 @@ ls linux_lab
 ```
 
 ```text
+$ sl
 bash: sl: command not found
+$ LS
 bash: LS: command not found
+$ ls-l
 bash: ls-l: command not found
+$ ls linux_lab
 ls: cannot access 'linux_lab': No such file or directory
 ```
 

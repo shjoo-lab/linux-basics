@@ -101,7 +101,7 @@ Here is a complete line, the prompt and a command together:
 | `student` | Your user name |
 | `laptop` | The name of the computer. Useful when you work on several |
 | `~` | The directory you are in. `~` is your home directory |
-| `$` | Ready for your command. `#` instead means you are the administrator (root), so be careful |
+| `$` | Ready for your command. On a Mac you may see `%`. `#` means that you are the administrator (root), so be careful |
 | `ls` | The command: what to do |
 | `-l` | An option: how to do it. Starts with `-` or, for long names, `--` as in `--help` |
 | `linux-lab` | An argument: what to do it to |
@@ -137,13 +137,35 @@ This is only a small imitation with a few commands. Lab 1 does the same in a rea
 |---|---|
 | Tab | Completes a name for you |
 | Up arrow | Brings back the last command |
-| Ctrl + C | Stops a command |
+| Ctrl + C | Stops a command, or throws away the line you are typing |
 
-For help, type `man ls`. Press `q` to leave.
+### Copy and paste
+
+Ctrl + C does not copy in a terminal. It stops the running command.
+
+| System | Copy | Paste |
+|---|---|---|
+| Windows (Ubuntu) | Select the text, then right-click | Right-click, or Ctrl + Shift + V |
+| Mac | Command + C | Command + V |
+| Linux | Ctrl + Shift + C | Ctrl + Shift + V |
+
+### Signs that are hard to find
+
+| Sign | Name | On most keyboards |
+|---|---|---|
+| `~` | tilde | Shift + the key left of `1` |
+| `\|` | pipe | Shift + the key above Enter |
+| `\` | backslash | The key above Enter. Korean keyboards show ₩ |
+| `` ` `` | backtick | The key left of `1` |
+
+```{admonition} Switch to English input
+:class: warning
+If your keyboard is set to Korean, commands come out as Korean letters and nothing works. Switch to English before you type.
+```
 
 ## When something goes wrong
 
-Error messages look scary but usually tell you what to do.
+Error messages look scary but usually tell you what to do. For more, see [I Am Stuck](../Stuck.md).
 
 | Message | What to check |
 |---|---|
@@ -171,4 +193,4 @@ An option. It asks for details. `results` is the argument.
 The space splits it into two arguments, `my` and `results.txt`. Use `my_results.txt`.
 :::
 
-Next: [Lab 1](../labs/Lab1.md), your first commands in a real terminal.
+Next: [Setup](../Setup.md), get a real terminal on your own computer.

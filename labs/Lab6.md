@@ -22,6 +22,11 @@ done
 ```
 
 ```text
+$ cd ~/linux-lab
+$ for f in structures/*.xyz
+> do
+>     echo "$f has $(head -n 1 "$f") atoms"
+> done
 structures/GaAs.xyz has 8 atoms
 structures/MgO.xyz has 8 atoms
 structures/NaCl.xyz has 8 atoms
@@ -40,7 +45,7 @@ mkdir -p scripts
 nano scripts/energy.sh
 ```
 
-Type the following, save and leave:
+Type the following, save and leave. For longer scripts you may copy with the button in the corner of the box and paste into nano.
 
 ```bash
 #!/bin/bash
@@ -50,7 +55,7 @@ Type the following, save and leave:
 grep "Total energy" "$1" | awk '{print $4}'
 ```
 
-Run it on two different files.
+Run it on two different files. If you see an error, compare your file with the box above, sign by sign: quotes, spaces and dollar signs matter.
 
 ```bash
 bash scripts/energy.sh results/si_5.40.log
@@ -58,7 +63,9 @@ bash scripts/energy.sh results/si_5.45.log
 ```
 
 ```text
+$ bash scripts/energy.sh results/si_5.40.log
 -43.35900
+$ bash scripts/energy.sh results/si_5.45.log
 -43.36971
 ```
 
@@ -89,7 +96,9 @@ bash scripts/energy.sh results/si_5.50.log
 ```
 
 ```text
+$ bash scripts/energy.sh
 Usage: bash energy.sh FILE
+$ bash scripts/energy.sh results/si_5.50.log
 -43.36553
 ```
 
@@ -108,11 +117,24 @@ done
 ```
 
 ```text
+$ mkdir -p copies
+$ for f in results/si_5.3*.log
+> do
+>     echo cp "$f" "copies/$(basename "$f" .log).txt"
+> done
 cp results/si_5.30.log copies/si_5.30.txt
 cp results/si_5.35.log copies/si_5.35.txt
 ```
 
-`basename` removes the directory and, if you give it, the ending. The printed commands look right, so remove `echo` and run the loop again.
+The part in `$( )` makes the new name:
+
+| Piece | For the first file |
+|---|---|
+| `$f` | `results/si_5.30.log` |
+| `basename "$f" .log` | `si_5.30` (without the directory and without `.log`) |
+| `copies/....txt` | `copies/si_5.30.txt` |
+
+The printed commands look right, so remove `echo` and run the loop again.
 
 ```bash
 for f in results/si_5.3*.log
@@ -123,6 +145,11 @@ ls copies
 ```
 
 ```text
+$ for f in results/si_5.3*.log
+> do
+>     cp "$f" "copies/$(basename "$f" .log).txt"
+> done
+$ ls copies
 si_5.30.txt  si_5.35.txt
 ```
 
@@ -161,6 +188,7 @@ cat scan/a_5.45/si.in
 ```
 
 ```text
+$ bash scripts/prepare.sh
 Created scan/a_5.30/si.in
 Created scan/a_5.35/si.in
 Created scan/a_5.40/si.in
@@ -168,6 +196,7 @@ Created scan/a_5.45/si.in
 Created scan/a_5.50/si.in
 Created scan/a_5.55/si.in
 Created scan/a_5.60/si.in
+$ cat scan/a_5.45/si.in
 system    Si
 lattice   5.45
 kpoints   8 8 8
@@ -209,7 +238,18 @@ do
 done
 ```
 
-`shift` removes the first argument from the list, so that `"$@"` then contains only the log files.
+This is the longest script of the course. Read it in pieces:
+
+| Lines | In words |
+|---|---|
+| `if [ $# -lt 2 ]` ... `fi` | If there are fewer than 2 arguments, explain and stop |
+| `out="$1"` | The first argument is the name of the table |
+| `shift` | Drop the first argument. Only the log files are left |
+| `echo "lattice_A,energy_eV" > "$out"` | Start the table with a header |
+| `for f in "$@"` | For each log file that is left ... |
+| `if grep -q ...` | ... check that it converged |
+| `a=$(...)`, `e=$(...)` | ... take out the two numbers |
+| `echo "$a,$e" >> "$out"` | ... and add a line to the table |
 
 ```bash
 bash scripts/collect.sh scan.csv results/*.log
@@ -217,7 +257,9 @@ cat scan.csv
 ```
 
 ```text
+$ bash scripts/collect.sh scan.csv results/*.log
 Skipped results/si_5.60.log: not converged
+$ cat scan.csv
 lattice_A,energy_eV
 5.30,-43.28507
 5.35,-43.33144

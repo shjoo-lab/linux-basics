@@ -1,52 +1,58 @@
 format: jb-book
 root: Overview
 parts:
-- caption: Module Details
+- caption: Start Here
   numbered: false
   chapters:
-  - file: Setup
   - file: Syllabus
-  - file: Resources
-- caption: Lecture Notes
+  - file: Stuck
+    title: "I Am Stuck"
+- caption: "Stage 1: Your Computer"
   numbered: false
   chapters:
   - file: notes/Note1
     title: "1. Linux and the Terminal"
-  - file: notes/Note2
-    title: "2. The File System"
-  - file: notes/Note3
-    title: "3. Working with Files"
-  - file: notes/Note4
-    title: "4. Text and Pipes"
-  - file: notes/Note5
-    title: "5. Permissions & Processes"
-  - file: notes/Note6
-    title: "6. Shell Scripts"
-  - file: notes/Note7
-    title: "7. Python Environments"
-  - file: notes/Note8
-    title: "8. Remote Access with SSH"
-  - file: notes/Note9
-    title: "9. The Job Scheduler"
-- caption: Labs
-  numbered: false
-  chapters:
+  - file: Setup
   - file: labs/Lab1
     title: "Lab 1. First Commands"
+  - file: notes/Note2
+    title: "2. The File System"
   - file: labs/Lab2
     title: "Lab 2. Move Around"
+  - file: notes/Note3
+    title: "3. Working with Files"
   - file: labs/Lab3
     title: "Lab 3. Working with Files"
+  - file: notes/Note4
+    title: "4. Text and Pipes"
   - file: labs/Lab4
     title: "Lab 4. Text and Pipes"
+  - file: notes/Note5
+    title: "5. Permissions & Processes"
   - file: labs/Lab5
     title: "Lab 5. Permissions & Processes"
+  - file: notes/Note6
+    title: "6. Shell Scripts"
   - file: labs/Lab6
     title: "Lab 6. Shell Scripts"
+  - file: notes/Note7
+    title: "7. Python Environments"
   - file: labs/Lab7
     title: "Lab 7. Python Environments"
+  - file: Challenge
+    title: "Stage 1 Challenge"
+- caption: "Stage 2: A Remote Server"
+  numbered: false
+  chapters:
+  - file: notes/Note8
+    title: "8. Remote Access with SSH"
   - file: labs/Lab8
     title: "Lab 8. Remote Access with SSH"
+- caption: "Stage 3: A Cluster"
+  numbered: false
+  chapters:
+  - file: notes/Note9
+    title: "9. The Job Scheduler"
   - file: labs/Lab9
     title: "Lab 9. The Job Scheduler"
 - caption: Reference
@@ -54,3 +60,4 @@ parts:
   chapters:
   - file: CheatSheet
     title: "Command Summary"
+  - file: Resources

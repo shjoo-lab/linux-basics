@@ -169,6 +169,89 @@ To see what a script is doing, run it with `bash -x script.sh`.
 If you do something three times, write a script. It never forgets a file, and it shows later what you did.
 ```
 
+## Find the mistake
+
+Everybody makes these mistakes. Read the script and the message, decide what is wrong, then open the answer.
+
+**1.**
+
+```bash
+n = 7
+echo $n
+```
+
+```text
+a.sh: line 1: n: command not found
+```
+
+:::{dropdown} Answer
+The spaces around `=`. The shell takes `n` for a command. Write `n=7`.
+:::
+
+**2.**
+
+```bash
+for f in results/*.log
+    tail -n 1 "$f"
+done
+```
+
+```text
+b.sh: line 2: syntax error near unexpected token `tail'
+```
+
+:::{dropdown} Answer
+`do` is missing after the first line. The message names line 2, because that is where the shell noticed it. The mistake is often **just before** the line in the message.
+:::
+
+**3.**
+
+```bash
+f=results/si_5.40.log
+if [-f "$f"]
+then
+    echo "found"
+fi
+```
+
+```text
+c.sh: line 2: [-f: command not found
+```
+
+:::{dropdown} Answer
+The spaces inside the brackets are missing. Write `[ -f "$f" ]`.
+:::
+
+**4.**
+
+```bash
+echo "Start
+tail -n 1 results/si_5.40.log
+```
+
+```text
+d.sh: line 1: unexpected EOF while looking for matching `"'
+```
+
+:::{dropdown} Answer
+The closing quote after `Start` is missing. EOF means "end of file": the shell searched for the quote until the end.
+:::
+
+**5.**
+
+```bash
+file=results/si_5.40.log
+grep "Total energy" "$fille"
+```
+
+```text
+grep: : No such file or directory
+```
+
+:::{dropdown} Answer
+A typing error: `fille`. A variable that does not exist is simply empty, so `grep` got an empty name. With `set -u` the script would have told you which variable is wrong.
+:::
+
 ## Quick check
 
 :::{dropdown} 1. Why does `n = 5` give an error?

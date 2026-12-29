@@ -73,9 +73,14 @@ conda activate materials
 ```
 
 ```text
+$ which python
 /home/student/miniforge3/envs/materials/bin/python
+$ python --version
 Python 3.12.16
+$ conda deactivate
+$ which python3
 /usr/local/bin/python3
+$ conda activate materials
 ```
 
 Your paths will differ, but the first must contain `envs/materials`. The last line switches the environment on again.
@@ -106,7 +111,9 @@ python -c "from ase.build import bulk; print(bulk('Si', cubic=True))"
 ```
 
 ```text
+$ python -c "import numpy, ase; print('ASE', ase.__version__)"
 ASE 3.30.0
+$ python -c "from ase.build import bulk; print(bulk('Si', cubic=True))"
 Atoms(symbols='Si8', pbc=True, cell=[5.43, 5.43, 5.43])
 ```
 
@@ -116,7 +123,7 @@ The version may be newer on your computer. The second command builds the same ei
 
 In Lab 4 the lowest energy was at 5.45 Angstrom, but only because that was one of the seven values calculated. The true minimum lies between the points. A fit finds it.
 
-Create `fit.py` in `linux-lab` with nano:
+Create `fit.py` in `linux-lab` with nano. Copy the program with the button in the corner of the box and paste it. You do not have to understand every line; the aim is to run a program that needs packages.
 
 ```python
 """Fit the energy curve of the silicon scan and plot it."""
@@ -163,6 +170,8 @@ python fit.py
 ```
 
 ```text
+$ cd ~/linux-lab
+$ python fit.py
 Skipped results/si_5.60.log
 Lowest calculated point: 5.45 Angstrom
 Minimum of the fit:      5.460 Angstrom
@@ -205,6 +214,8 @@ cat environment.yml
 ```
 
 ```text
+$ conda env export --from-history > environment.yml
+$ cat environment.yml
 name: materials
 channels:
   - conda-forge
@@ -249,7 +260,7 @@ zincblende    1.655000
 Name: band_gap_eV, dtype: float64
 ```
 
-The value for wurtzite agrees with the one you calculated with `awk` in Lab 4.
+One line of Python replaces a lot of shell work here. Choose the tool that fits.
 
 Exercise 2:
 

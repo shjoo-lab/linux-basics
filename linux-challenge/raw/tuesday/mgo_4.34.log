@@ -1,0 +1,13 @@
+Synthetic SCF output for teaching
+System: MgO  Atoms: 8
+Lattice parameter: 4.34 Angstrom
+
+SCF cycle  1  E = -47.26719 eV  dE = 3.14e-01
+SCF cycle  2  E = -47.53431 eV  dE = 4.70e-02
+SCF cycle  3  E = -47.57426 eV  dE = 7.03e-03
+SCF cycle  4  E = -47.58023 eV  dE = 1.05e-03
+SCF cycle  5  E = -47.58113 eV  dE = 1.57e-04
+SCF cycle  6  E = -47.58126 eV  dE = 2.35e-05
+
+Total energy = -47.58129 eV
+Status: CONVERGED

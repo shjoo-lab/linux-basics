@@ -17,6 +17,8 @@ cat README.txt
 ```
 
 ```text
+$ cd ~/linux-lab
+$ cat README.txt
 Practice files for the Linux Basics course
 
 structures/  small crystal structures in XYZ format
@@ -57,9 +59,11 @@ tail -n 2 results/si_5.40.log
 ```
 
 ```text
+$ head -n 3 results/si_5.40.log
 Synthetic SCF output for teaching
 System: Si  Atoms: 8
 Lattice parameter: 5.40 Angstrom
+$ tail -n 2 results/si_5.40.log
 Total energy = -43.35900 eV
 Status: CONVERGED
 ```
@@ -78,6 +82,10 @@ ls project/input
 ```
 
 ```text
+$ mkdir -p project/input project/output
+$ cp structures/Si.xyz project/input
+$ cp structures/NaCl.xyz project/input/salt.xyz
+$ ls project/input
 Si.xyz  salt.xyz
 ```
 
@@ -95,7 +103,13 @@ ls old
 ```
 
 ```text
+$ cd project/input
+$ mv salt.xyz NaCl.xyz
+$ mkdir old
+$ mv NaCl.xyz old
+$ ls
 Si.xyz  old
+$ ls old
 NaCl.xyz
 ```
 
@@ -111,8 +125,12 @@ ls structures/[A-M]*.xyz
 ```
 
 ```text
+$ cd ~/linux-lab
+$ ls results/si_5.3*.log
 results/si_5.30.log  results/si_5.35.log
+$ ls results/si_5.?5.log
 results/si_5.35.log  results/si_5.45.log  results/si_5.55.log
+$ ls structures/[A-M]*.xyz
 structures/GaAs.xyz  structures/MgO.xyz
 ```
 
@@ -124,6 +142,8 @@ ls project/output
 ```
 
 ```text
+$ cp results/*.log project/output
+$ ls project/output
 si_5.30.log  si_5.40.log  si_5.50.log  si_5.60.log
 si_5.35.log  si_5.45.log  si_5.55.log
 ```
@@ -143,7 +163,11 @@ ls
 ```
 
 ```text
+$ cd project/output
+$ ls si_5.5*.log
 si_5.50.log  si_5.55.log
+$ rm si_5.5*.log
+$ ls
 si_5.30.log  si_5.35.log  si_5.40.log  si_5.45.log  si_5.60.log
 ```
 
@@ -156,6 +180,9 @@ ls input
 ```
 
 ```text
+$ cd ~/linux-lab/project
+$ rm -r input/old
+$ ls input
 Si.xyz
 ```
 
@@ -176,7 +203,7 @@ input/   structure file
 output/  log files
 ```
 
-Press Ctrl + O and Enter to save, then Ctrl + X to leave. Check the result.
+You can only move with the arrow keys; the mouse does not work here. Press Ctrl + O and then Enter to save, and Ctrl + X to leave. Check the result.
 
 ```bash
 cat README.txt
@@ -199,6 +226,8 @@ find . -name "Si.xyz"
 ```
 
 ```text
+$ cd ~/linux-lab
+$ find . -name "Si.xyz"
 ./structures/Si.xyz
 ./project/input/Si.xyz
 ```
@@ -211,6 +240,8 @@ tar -tzf project.tar.gz
 ```
 
 ```text
+$ tar -czf project.tar.gz project
+$ tar -tzf project.tar.gz
 project/
 project/input/
 project/input/Si.xyz
@@ -245,6 +276,11 @@ ls backup/structures
 ```
 
 ```text
+$ cd ~/linux-lab
+$ mkdir backup
+$ cp -r structures backup
+$ mv backup/structures/Si.xyz backup/structures/silicon.xyz
+$ ls backup/structures
 GaAs.xyz  MgO.xyz  NaCl.xyz  silicon.xyz
 ```
 

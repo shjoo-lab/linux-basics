@@ -20,14 +20,17 @@ wc -l data/materials.csv
 ```
 
 ```text
+$ cd ~/linux-lab
+$ head -n 4 data/materials.csv
 formula,band_gap_eV,density_g_cm3,structure
 Si,1.12,2.33,diamond
 Ge,0.66,5.32,diamond
 C,5.47,3.52,diamond
+$ wc -l data/materials.csv
 16 data/materials.csv
 ```
 
-There are 16 lines: one header and 15 materials.
+There are 16 lines: one header and 15 materials. The band gap is an energy that tells you whether a material conducts electricity: metals have none, insulators have a large one. The last column is the type of crystal structure.
 
 ## Searching with grep
 
@@ -38,11 +41,14 @@ grep -v diamond data/materials.csv | head -n 3
 ```
 
 ```text
+$ grep wurtzite data/materials.csv
 GaN,3.40,6.15,wurtzite
 AlN,6.20,3.26,wurtzite
 ZnO,3.30,5.61,wurtzite
 CdS,2.42,4.82,wurtzite
+$ grep -c zincblende data/materials.csv
 4
+$ grep -v diamond data/materials.csv | head -n 3
 formula,band_gap_eV,density_g_cm3,structure
 GaAs,1.42,5.32,zincblende
 InP,1.34,4.81,zincblende
@@ -58,8 +64,10 @@ grep "^Si," data/materials.csv
 ```
 
 ```text
+$ grep "Si" data/materials.csv
 Si,1.12,2.33,diamond
 SiC,2.36,3.21,zincblende
+$ grep "^Si," data/materials.csv
 Si,1.12,2.33,diamond
 ```
 
@@ -75,10 +83,12 @@ grep wurtzite data/materials.csv | sort -t, -k2,2n | head -n 1
 ```
 
 ```text
+$ grep wurtzite data/materials.csv | sort -t, -k2,2n
 CdS,2.42,4.82,wurtzite
 ZnO,3.30,5.61,wurtzite
 GaN,3.40,6.15,wurtzite
 AlN,6.20,3.26,wurtzite
+$ grep wurtzite data/materials.csv | sort -t, -k2,2n | head -n 1
 CdS,2.42,4.82,wurtzite
 ```
 
@@ -101,7 +111,7 @@ tail -n +2 data/materials.csv | cut -d, -f4 | sort | uniq -c
 
 `tail -n +2` means "from line 2 to the end", which removes the header.
 
-## Conditions with awk
+## Choose rows with awk
 
 ```bash
 awk -F, 'NR > 1 && $2 < 1.5 {print $1, $2}' data/materials.csv
@@ -114,7 +124,7 @@ GaAs 1.42
 InP 1.34
 ```
 
-This prints the formula and band gap of all materials with a gap below 1.5 eV. `NR > 1` skips the header.
+This prints the formula and band gap of all materials with a gap below 1.5 eV. `NR` is the line number, so `NR > 1` skips the header. `&&` means "and".
 
 ## Extracting energies
 
@@ -157,30 +167,62 @@ results/si_5.55.log:Status: CONVERGED
 results/si_5.60.log:Status: NOT CONVERGED
 ```
 
-One file did not converge. The energy in it must not be used.
-
-`grep -l` prints only the names of matching files. Collect the energies of the converged runs:
+`si_5.60.log` did not converge, so its energy must not be used. Copy the files into a new directory and delete the bad one there. The originals stay untouched.
 
 ```bash
-grep "Total energy" $(grep -l "Status: CONVERGED" results/*.log)
+mkdir good
+cp results/*.log good
+rm good/si_5.60.log
+grep -c "Status: CONVERGED" good/*.log
 ```
 
 ```text
-results/si_5.30.log:Total energy = -43.28507 eV
-results/si_5.35.log:Total energy = -43.33144 eV
-results/si_5.40.log:Total energy = -43.35900 eV
-results/si_5.45.log:Total energy = -43.36971 eV
-results/si_5.50.log:Total energy = -43.36553 eV
-results/si_5.55.log:Total energy = -43.34841 eV
+$ mkdir good
+$ cp results/*.log good
+$ rm good/si_5.60.log
+$ grep -c "Status: CONVERGED" good/*.log
+good/si_5.30.log:1
+good/si_5.35.log:1
+good/si_5.40.log:1
+good/si_5.45.log:1
+good/si_5.50.log:1
+good/si_5.55.log:1
 ```
 
-The part in `$( )` runs first, and its output becomes the list of files.
-
-Now make a clean table with the lattice parameter and energy. `awk` remembers the lattice parameter when it reads that line, and prints both values when it reaches the energy.
+Now get the energies, step by step. First the lines:
 
 ```bash
-awk '/Lattice parameter/ {a = $3} /Total energy/ {print a, $4}' $(grep -l "Status: CONVERGED" results/*.log) > energies.txt
-cat energies.txt
+grep "Total energy" good/*.log
+```
+
+```text
+good/si_5.30.log:Total energy = -43.28507 eV
+good/si_5.35.log:Total energy = -43.33144 eV
+good/si_5.40.log:Total energy = -43.35900 eV
+good/si_5.45.log:Total energy = -43.36971 eV
+good/si_5.50.log:Total energy = -43.36553 eV
+good/si_5.55.log:Total energy = -43.34841 eV
+```
+
+Then only the number, which is the fourth word:
+
+```bash
+grep "Total energy" good/*.log | awk '{print $4}'
+```
+
+```text
+-43.28507
+-43.33144
+-43.35900
+-43.36971
+-43.36553
+-43.34841
+```
+
+The numbers alone are not much use. We also want the lattice parameter in front of each. It is in another line of the file, and `awk` can remember it:
+
+```bash
+awk '/Lattice/ {a = $3} /Total energy/ {print a, $4}' good/*.log
 ```
 
 ```text
@@ -190,6 +232,19 @@ cat energies.txt
 5.45 -43.36971
 5.50 -43.36553
 5.55 -43.34841
+```
+
+Read this command in two parts:
+
+| Part | In words |
+|---|---|
+| `/Lattice/ {a = $3}` | In a line with `Lattice`, remember the third word and call it `a` |
+| `/Total energy/ {print a, $4}` | In a line with `Total energy`, print `a` and the fourth word |
+
+It looks right, so press the up arrow and save it:
+
+```bash
+awk '/Lattice/ {a = $3} /Total energy/ {print a, $4}' good/*.log > energies.txt
 ```
 
 Sort by energy to find the most stable lattice parameter. The most negative number comes first.
@@ -214,6 +269,8 @@ head -n 2 energies.csv
 ```
 
 ```text
+$ sed 's/ /,/' energies.txt > energies.csv
+$ head -n 2 energies.csv
 5.30,-43.28507
 5.35,-43.33144
 ```
@@ -228,19 +285,23 @@ cat errors.txt
 ```
 
 ```text
+$ ls data nowhere > list.txt
 ls: cannot access 'nowhere': No such file or directory
+$ cat list.txt
 data:
 materials.csv
+$ ls data nowhere > list.txt 2> errors.txt
+$ cat errors.txt
 ls: cannot access 'nowhere': No such file or directory
 ```
 
-In the first command the error message still appeared on the screen, because `>` redirects only standard output.
+In the first command the error message still appeared on the screen, because `>` takes only the normal output. In the second, `2>` sent the error message to its own file.
 
 ## Exercises
 
 1. Which material in the table has the highest density? Print only its line.
 2. List the formulas of all oxides, that is, formulas that contain the letter O. Why does a plain `grep O` work here, and when would it fail?
-3. Use `awk` to calculate the average band gap of the wurtzite materials.
+3. Print the formula and density of all materials with a density above 5.
 4. How many SCF cycles did each calculation need? Use `grep -c`.
 5. Write the names of files that did not converge to `failed.txt`.
 
@@ -273,11 +334,16 @@ The pattern would also match other elements that begin with a capital O, such as
 Exercise 3:
 
 ```bash
-awk -F, '$4 == "wurtzite" {sum += $2; n++} END {print sum/n}' data/materials.csv
+awk -F, 'NR > 1 && $3 > 5 {print $1, $3}' data/materials.csv
 ```
 
 ```text
-3.83
+Ge 5.32
+GaAs 5.32
+CdTe 5.85
+GaN 6.15
+ZnO 5.61
+SrTiO3 5.12
 ```
 
 Exercise 4:
@@ -306,6 +372,8 @@ cat failed.txt
 ```
 
 ```text
+$ grep -l "NOT CONVERGED" results/*.log > failed.txt
+$ cat failed.txt
 results/si_5.60.log
 ```
 ````

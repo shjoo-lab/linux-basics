@@ -188,12 +188,18 @@ Made a mess? Type `reset` and everything is back. A real computer has no such co
 nano notes.txt
 ```
 
+```{figure} figures/n3_nano.png
+:width: 100%
+
+nano fills the whole window. The text at the bottom is only a reminder of the keys.
+```
+
 | Key | What it does |
 |---|---|
 | Ctrl + O, Enter | Save |
 | Ctrl + X | Leave |
 
-The keys are shown at the bottom of the screen, where `^` means Ctrl.
+After Ctrl + O, nano asks for the file name. Press Enter to keep it.
 :::
 :::{tab-item} vim (know how to escape)
 ```bash

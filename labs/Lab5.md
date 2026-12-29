@@ -15,13 +15,23 @@ In this lab you control who can use a file, manage running programs, and adjust 
 cd ~/linux-lab
 mkdir -p practice
 cd practice
-echo 'echo "Hello from $USER"' > hello.sh
+echo "echo Hello from my script" > hello.sh
+cat hello.sh
 ls -l hello.sh
 ```
 
 ```text
--rw-rw-r-- 1 student student 24 Dec 29 17:26 hello.sh
+$ cd ~/linux-lab
+$ mkdir -p practice
+$ cd practice
+$ echo "echo Hello from my script" > hello.sh
+$ cat hello.sh
+echo Hello from my script
+$ ls -l hello.sh
+-rw-rw-r-- 1 student student 26 Dec 29 17:44 hello.sh
 ```
+
+You have made a file that contains one command. That is already a script.
 
 The owner may read and write the file, but nobody may execute it. The group permissions may differ on your system. Try to run it:
 
@@ -42,8 +52,11 @@ ls -l hello.sh
 ```
 
 ```text
--rwxrw-r-- 1 student student 24 Dec 29 17:26 hello.sh
-Hello from student
+$ chmod u+x hello.sh
+$ ls -l hello.sh
+-rwxrw-r-- 1 student student 26 Dec 29 17:44 hello.sh
+$ ./hello.sh
+Hello from my script
 ```
 
 ## Numeric permissions
@@ -57,8 +70,13 @@ ls -l secret.txt
 ```
 
 ```text
--rw------- 1 student student 13 Dec 29 17:26 secret.txt
--rw-r--r-- 1 student student 13 Dec 29 17:26 secret.txt
+$ echo "private data" > secret.txt
+$ chmod 600 secret.txt
+$ ls -l secret.txt
+-rw------- 1 student student 13 Dec 29 17:44 secret.txt
+$ chmod 644 secret.txt
+$ ls -l secret.txt
+-rw-r--r-- 1 student student 13 Dec 29 17:44 secret.txt
 ```
 
 `600` lets only the owner read and write. `644` lets everybody read.
@@ -73,7 +91,11 @@ cat secret.txt
 ```
 
 ```text
+$ chmod 000 secret.txt
+$ cat secret.txt
 cat: secret.txt: Permission denied
+$ chmod 600 secret.txt
+$ cat secret.txt
 private data
 ```
 
@@ -97,7 +119,7 @@ jobs
 ps
 ```
 
-Find the PID of `sleep` in the list and stop the process. Replace `12345` with your number.
+`ps` prints a small table. The first column is the PID and the last one the name. Find the line with `sleep` and stop the process. Replace `12345` with your number.
 
 ```bash
 kill 12345
@@ -132,26 +154,36 @@ echo "The material is $MATERIAL"
 ```
 
 ```text
+$ echo $HOME
 /home/student
+$ MATERIAL=Si
+$ echo "The material is $MATERIAL"
 The material is Si
 ```
 
-A plain variable is known only to the current shell. A program started from it, here a second bash, sees the variable only after `export`.
+A plain variable is known only to your shell. Programs that you start do not see it until you use `export`. Make a small script to test this:
 
 ```bash
-bash -c 'echo "Inside: $MATERIAL"'
+echo 'echo "The script sees: $MATERIAL"' > show.sh
+bash show.sh
 export MATERIAL
-bash -c 'echo "Inside: $MATERIAL"'
+bash show.sh
 ```
 
 ```text
-Inside:
-Inside: Si
+$ echo 'echo "The script sees: $MATERIAL"' > show.sh
+$ bash show.sh
+The script sees:
+$ export MATERIAL
+$ bash show.sh
+The script sees: Si
 ```
+
+The single quotes around the whole text keep `$MATERIAL` as it is, so that it is filled in only when the script runs.
 
 ## PATH
 
-`PATH` is a list of directories. Show it with one directory per line. Your list will be different.
+`PATH` is a list of directories, separated by colons. `tr` replaces each colon by a new line, so that it is easier to read. Your list will be different.
 
 ```bash
 echo $PATH | tr ':' '\n'
@@ -184,7 +216,12 @@ hello
 ```
 
 ```text
-Hello from student
+$ mkdir -p ~/bin
+$ cp hello.sh ~/bin/hello
+$ export PATH="$HOME/bin:$PATH"
+$ cd ~
+$ hello
+Hello from my script
 ```
 
 It works from every directory, without `./`.
@@ -234,7 +271,10 @@ ls -l hello.sh
 ```
 
 ```text
--rwxr-x--- 1 student student 24 Dec 29 17:26 hello.sh
+$ cd ~/linux-lab/practice
+$ chmod 750 hello.sh
+$ ls -l hello.sh
+-rwxr-x--- 1 student student 26 Dec 29 17:44 hello.sh
 ```
 
 Exercise 2:
@@ -245,6 +285,8 @@ echo "more" >> secret.txt
 ```
 
 ```text
+$ chmod a-w secret.txt
+$ echo "more" >> secret.txt
 bash: secret.txt: Permission denied
 ```
 

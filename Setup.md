@@ -1,6 +1,6 @@
 # Setup
 
-You need a terminal with a Unix-style shell. Follow the section for your operating system, then download the practice files at the end of this page.
+You have typed your first commands in the browser. Now you get a real terminal. This page is the hardest part of the course because every computer is different, so take your time. If something fails, look at [I Am Stuck](Stuck.md).
 
 | Operating system | What to do |
 |---|---|
@@ -20,13 +20,17 @@ WSL2 (Windows Subsystem for Linux) runs a real Linux system inside Windows 10 or
    ```
 
 3. Open **Ubuntu** from the Start menu. The first start takes a few minutes.
-4. Choose a user name (lower-case letters, no spaces) and a password.
-5. Bring the system up to date.
+4. Choose a user name and a password. This is a new account only for Ubuntu; it does not have to be the same as in Windows. Use lower-case English letters without spaces for the name, and remember the password.
+5. You now see a prompt like `mina@DESKTOP-AB12CD:~$`. Bring the system up to date by typing these two lines, one after the other.
 
    ```bash
    sudo apt update
    sudo apt upgrade
    ```
+
+   `sudo` asks for the password you have just chosen. If the computer asks `Do you want to continue? [Y/n]`, press Enter to agree. This can take several minutes.
+
+From now on, whenever the course says "open a terminal", open **Ubuntu** from the Start menu.
 
 ```{admonition} The password does not appear
 :class: note
@@ -50,7 +54,13 @@ macOS is not Linux, but it is also a Unix system and the commands in this course
 bash
 ```
 
-macOS may print a message saying that the default shell is now zsh. You can ignore it. Commands that exist only on Linux are marked in the labs.
+macOS may print a message saying that the default shell is now zsh. You can ignore it.
+
+| | In zsh | In bash |
+|---|---|---|
+| Your prompt | `mina@MacBook ~ %` | `bash-3.2$` |
+
+The bash prompt on a Mac does not show where you are. Type `pwd` when you want to know. Commands that exist only on Linux are marked in the labs.
 
 ## Linux: Terminal
 
@@ -92,9 +102,17 @@ tar -xzf linux-lab.tar.gz
 ls linux-lab
 ```
 
-You should see `README.txt` and three directories: `data`, `results` and `structures`. Do not worry about what these commands mean yet; every one of them is explained in the course.
+If you see this, everything works:
+
+```text
+README.txt  data  results  structures
+```
+
+Copy the four lines with the button in the corner of the box. [Lecture 1](notes/Note1.md) shows how to paste into a terminal. Do not worry about what the commands mean yet; the course explains each of them.
 
 ```{admonition} Starting again
 :class: tip
 If you delete or damage a practice file, run the `tar` command again in your home directory. It restores the original files.
 ```
+
+Next: [Lab 1](labs/Lab1.md), your first commands in this terminal.
