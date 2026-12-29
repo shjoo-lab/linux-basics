@@ -2,104 +2,164 @@
 
 ```{admonition} In this chapter
 :class: tip
-How to create, read, copy, move and delete files, how to act on many files at once with wildcards, how to edit text in the terminal, how to find and pack files, and how to keep a research folder in order.
+Read, copy, move and delete files, and do it for a hundred files at once.
 ```
 
-## Reading files
+## Look inside a file
 
-Much scientific data is plain text: input files, structures, logs and tables. Plain text can be opened by any program on any system, which is why simulation codes use it.
+| You want to see | Command |
+|---|---|
+| Everything (short files) | `cat file` |
+| The beginning | `head -n 5 file` |
+| The end | `tail -n 5 file` |
+| A long file, page by page | `less file` (`q` to leave) |
 
-For a short file, `cat` prints everything on the screen. For a long one, `less` shows one page at a time. Move with the arrow keys or the space bar, search with `/word`, and leave with `q`. Often you need only one end of a file. `head` shows the first ten lines and `tail` the last ten, and `-n` changes the number. The result of a simulation is usually at the end of its output, so `tail` is often the first command to try.
+The result of a simulation is usually at the end, so start with `tail`:
 
-The ending of a file name, such as `.txt` or `.log`, is only a hint for people. Linux does not depend on it. The command `file` looks inside a file and reports what it really contains.
+```bash
+tail -n 2 results/si_5.40.log
+```
 
-## Creating, copying, moving and deleting
+```text
+Total energy = -43.35900 eV
+Status: CONVERGED
+```
 
-`mkdir` makes a directory, and `mkdir -p` makes a whole nested path at once. `touch` makes an empty file, or updates the date of an existing one.
-
-`cp` copies, `mv` moves and `rm` deletes. Renaming is the same as moving to a new name, so there is no separate command for it. To copy or delete a directory with everything in it, add `-r` for recursive.
+## Copy, move, delete
 
 ```{figure} figures/n2_cpmv.png
 :width: 80%
 
-The effect of `cp`, `mv` and `rm`. After `cp` both files exist, after `mv` only the new name exists, and after `rm` nothing is left.
+`cp` leaves two files, `mv` leaves one, `rm` leaves none.
 ```
 
-If the last argument of `cp` or `mv` is an existing directory, the files are put inside it and keep their names. If it is not, it becomes the new name.
+| Task | Command |
+|---|---|
+| Make a directory | `mkdir project` |
+| Copy a file into it | `cp Si.xyz project` |
+| Copy a whole directory | `cp -r structures backup` |
+| Rename a file | `mv old.txt new.txt` |
+| Move a file | `mv new.txt project` |
+| Delete a file | `rm new.txt` |
+| Delete a whole directory | `rm -r project` |
 
 ```{admonition} There is no recycle bin
 :class: warning
-`rm` deletes at once and there is no undo. `cp` and `mv` replace an existing file of the same name without asking. Add `-i` to be asked first, as in `rm -i` or `cp -i`, and run `ls` on the same names before you delete them. Never run `rm -r` on a path you have not checked.
+`rm` deletes at once and for ever. `cp` and `mv` replace an existing file without asking. Add `-i` to be asked first, for example `rm -i file`.
 ```
 
-## Wildcards
+## Many files at once: wildcards
 
-Wildcards let one command act on many files. The shell replaces the pattern with the list of matching names before the command starts.
+A wildcard is a pattern. The shell replaces it with all names that fit.
 
-| Pattern | Matches |
-|---|---|
-| `*` | any number of characters, including none |
-| `?` | exactly one character |
-| `[abc]` | one character from the list |
-| `[0-9]` | one character from the range |
+| Pattern | Means | Example | Matches |
+|---|---|---|---|
+| `*` | anything | `*.log` | every log file |
+| `?` | exactly one character | `si_5.?5.log` | `si_5.35.log`, `si_5.45.log`, `si_5.55.log` |
+| `[ ]` | one character from a list | `[MN]*.xyz` | `MgO.xyz`, `NaCl.xyz` |
 
-```{admonition} Worked example: what a wildcard matches
-:class: note
-The directory contains `si_5.30.log`, `si_5.35.log`, `si_5.40.log` and `summary.txt`.
-`*.log` matches the first three. `si_5.3?.log` matches `si_5.30.log` and `si_5.35.log`. `s*` matches all four.
-```
+Always look first, then delete:
 
-Because the shell expands the pattern, you can always preview the result: `ls *.log` shows exactly what `rm *.log` would delete. Watch out for stray spaces. `rm *.log` deletes the log files, but `rm * .log` deletes everything in the directory.
+::::{grid} 1 1 2 2
+:gutter: 2
 
-## Editing text
-
-On a server you edit files inside the terminal. Two editors are found almost everywhere.
-
-nano is the easier one. Run `nano file.txt`, type your text, press Ctrl + O and Enter to save, and Ctrl + X to leave. The available keys are listed at the bottom of the screen, where `^` means Ctrl.
-
-vim is more powerful, but it needs practice because it has separate modes. It opens in normal mode, where keys are commands. Press `i` to insert text and Esc to return to normal mode. Then type `:wq` to save and leave, or `:q!` to leave without saving. Learn at least this much, because some programs open vim without asking.
-
-```{admonition} Windows line endings
-:class: note
-Windows ends each line with two invisible characters, and Linux with one. A script edited in Windows Notepad may therefore fail on Linux with a message that contains `^M` or `\r`. Convert it with `dos2unix file`, or edit it on Linux.
-```
-
-## Finding files and checking space
-
-`find` searches a directory and everything below it. For example, `find . -name "*.xyz"` lists all files ending in `.xyz` below the current directory. Put the pattern in quotes so that `find`, not the shell, handles the wildcard.
-
-Simulations can fill a disk quickly. `du -sh dir` gives the total size of a directory and `df -h` the free space on each disk. The option `-h` stands for human-readable and prints sizes in K, M or G.
-
-## Packing files
-
-Many small files are easier to store or send as one archive. `tar` packs a directory into a single file, usually compressed with gzip:
-
+:::{grid-item-card} 1. Look
 ```bash
-tar -czf results.tar.gz results
-tar -tzf results.tar.gz
-tar -xzf results.tar.gz
+ls *.log
+```
+:::
+:::{grid-item-card} 2. Then delete
+```bash
+rm *.log
+```
+:::
+::::
+
+```{admonition} One space can cost you everything
+:class: warning
+`rm *.log` deletes the log files. `rm * .log`, with a space, deletes **all** files in the directory.
 ```
 
-The options mean create (`c`), list (`t`) and extract (`x`), with gzip compression (`z`) and a file name (`f`) that must follow directly. List an unknown archive before you extract it.
+## Try it here
 
-## Keeping a project in order
+```{raw} html
+<div class="practice-terminal" data-set="files"></div>
+<noscript>This exercise needs JavaScript. You can do the same steps in Lab 2.</noscript>
+```
 
-A good layout costs a minute and saves hours. Keep raw data, scripts and results in separate directories, and never edit raw data by hand. Give files names that sort well and explain themselves: `2026-03-02_si_relax.log` is better than `new_final2.log`. Dates written as year-month-day sort in the right order. Add a short `README.txt` that says what the folder contains and how the results were made. You will be grateful for it when you write your report.
+Made a mess? Type `reset` and everything is back. A real computer has no such command.
 
-## Key terms
+## Edit a file
 
-Plain text, `cat`, `less`, `head`, `tail`, recursive, wildcard, pattern expansion, text editor, archive, compression, line ending, README.
+::::{tab-set}
+:::{tab-item} nano (start here)
+```bash
+nano notes.txt
+```
 
-## Check your understanding
+| Key | What it does |
+|---|---|
+| Ctrl + O, Enter | Save |
+| Ctrl + X | Leave |
 
-1. Which command would you use to see how a simulation ended, and why not `cat`?
-2. What is the difference between `cp a.txt backup` when `backup` is an existing directory and when it is not?
-3. Which files does `run_0?.log` match: `run_1.log`, `run_01.log`, `run_010.log`?
-4. How can you check what `rm *.tmp` will delete before running it?
-5. You opened vim by accident. How do you leave without saving?
-6. Why should raw data never be edited by hand?
+The keys are shown at the bottom of the screen, where `^` means Ctrl.
+:::
+:::{tab-item} vim (know how to escape)
+```bash
+vim notes.txt
+```
 
-## Further reading
+| Key | What it does |
+|---|---|
+| `i` | Start typing |
+| Esc | Stop typing |
+| `:wq` Enter | Save and leave |
+| `:q!` Enter | Leave without saving |
 
-- Software Carpentry, [Working With Files and Directories](https://swcarpentry.github.io/shell-novice/03-create.html).
-- G. Wilson et al., [Good enough practices in scientific computing](https://doi.org/10.1371/journal.pcbi.1005510), PLOS Computational Biology 13, e1005510 (2017).
+Vim is on nearly every server, and some programs open it without asking.
+:::
+::::
+
+## Find, measure, pack
+
+| Task | Command |
+|---|---|
+| Find files by name | `find . -name "*.xyz"` |
+| How big is this directory? | `du -sh results` |
+| How full is the disk? | `df -h` |
+| Pack a directory | `tar -czf results.tar.gz results` |
+| Unpack it | `tar -xzf results.tar.gz` |
+
+## Good names save time later
+
+| Instead of | Write | Why |
+|---|---|---|
+| `my data.txt` | `my_data.txt` | Spaces split a name in two |
+| `new_final2.log` | `2026-03-02_si_relax.log` | Tells you what and when, and sorts by date |
+| everything in one folder | `input/`, `output/`, `scripts/` | You will find it again |
+
+Keep raw data unchanged and work on copies.
+
+## Quick check
+
+:::{dropdown} 1. A calculation has finished. How do you see quickly whether it worked?
+`tail` on the output file. The final result and status are at the end.
+:::
+
+:::{dropdown} 2. How do you rename a file?
+With `mv`. Renaming is moving to a new name.
+:::
+
+:::{dropdown} 3. Which of these does `run_0?.log` match: `run_1.log`, `run_01.log`, `run_010.log`?
+Only `run_01.log`. The `?` stands for exactly one character.
+:::
+
+:::{dropdown} 4. What do you do before `rm *.tmp`?
+`ls *.tmp`, to see exactly which files will go.
+:::
+
+:::{dropdown} 5. You are stuck in vim. How do you get out?
+Press Esc, type `:q!` and press Enter.
+:::
+
+Next: [Lab 2](../labs/Lab2.md), organise a small project.

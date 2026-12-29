@@ -55,15 +55,22 @@ Use a GUI to look at structures and plots. Use the CLI to run calculations, hand
 You type `ls`. The command goes to the right, and the answer comes back.
 ```
 
-| Part | In one line | In a restaurant |
+Imagine a phone call to an expert who speaks only a foreign language, with an interpreter on the line.
+
+| Part | In one line | On the phone |
 |---|---|---|
-| Terminal | The window you type in | The table |
-| Shell | Understands your command and starts the right program | The waiter |
-| Kernel | Controls the computer, for example reads the disk | The kitchen |
+| Terminal | The window you type in. It only passes text on | The telephone |
+| Shell | Understands your command and starts the right program | The interpreter |
+| Kernel | Does the real work with the computer, such as reading the disk | The expert |
 
 ```{admonition} Remember only this
 :class: important
-The terminal is the window. The shell is the program in it that listens to you. Ours is called bash.
+The terminal is the window. The shell is the program in it that understands you. Ours is called bash.
+```
+
+```{admonition} Where do the names come from?
+:class: note
+Think of a nut. The kernel is the core, and the shell is the layer around it that you can touch.
 ```
 
 ## The prompt
@@ -163,7 +170,7 @@ You are in `linux-lab/data` and type `cd ../results`.
 No installation needed. Work through the tasks from top to bottom; a tick appears when one is done. Tab and the up arrow work too.
 
 ```{raw} html
-<div class="practice-terminal"></div>
+<div class="practice-terminal" data-set="move"></div>
 <noscript>This exercise needs JavaScript. You can do the same steps in Lab 1.</noscript>
 ```
 

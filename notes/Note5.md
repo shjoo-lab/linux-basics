@@ -2,131 +2,194 @@
 
 ```{admonition} In this chapter
 :class: tip
-How to save commands in a file and run them again, how to use variables, arguments, loops and conditions, and how to write scripts that fail safely.
+Save your commands in a file, and let the computer repeat them for you.
 ```
 
-## From commands to scripts
+## Your first script
 
-A shell script is a text file that contains commands. Running it has the same effect as typing them one after another. Scripts are useful in research for two reasons. They save time when a task must be done for many files, and they are an exact record of what you did.
-
-A minimal script looks like this:
+A script is a text file with commands. The shell runs them from top to bottom.
 
 ```bash
 #!/bin/bash
-# Count the atoms in a structure file
-head -n 1 structures/Si.xyz
+# Show the energy of one calculation
+grep "Total energy" results/si_5.45.log
 ```
 
-The first line is called the shebang. It tells the system which program should read the script. Other lines that start with `#` are comments for human readers.
+| Line | Meaning |
+|---|---|
+| `#!/bin/bash` | "Run this with bash". Always the first line |
+| `# ...` | A comment for people. The computer ignores it |
+| the rest | Ordinary commands |
 
-There are two ways to run it. `bash count.sh` always works. `./count.sh` needs execute permission, which you give once with `chmod +x count.sh`.
+Two ways to run it:
 
-## Variables and quotes
+| Command | Needs |
+|---|---|
+| `bash energy.sh` | nothing |
+| `./energy.sh` | `chmod +x energy.sh`, once |
 
-A variable is set with `name=value` and used with `$name`. There must be no spaces around the equals sign, because `a = 5` would be read as a command called `a`.
+## Variables
 
-Use braces when a name is followed directly by other text: `${name}_new.txt`. Without them the shell would look for a variable called `name_new`.
-
-Quotes matter. In double quotes, variables are replaced by their values. In single quotes, everything is taken literally.
-
-```{admonition} Worked example: three kinds of quoting
-:class: note
-After `mat="Si bulk"`, the command `echo "$mat"` prints `Si bulk`, and `echo '$mat'` prints `$mat`. Without quotes, `rm $mat` would try to delete two files, `Si` and `bulk`, while `rm "$mat"` deletes the single file `Si bulk`.
-```
-
-The habit to learn is simple: always put variables in double quotes.
-
-The output of a command can be stored with `$( )`, as in `n=$(ls results/*.log | wc -l)`. Whole-number arithmetic is written `$(( ))`, as in `$((n + 1))`. The shell cannot calculate with decimals; use `awk` or Python for that.
-
-## Arguments
-
-A script becomes more useful if it does not contain fixed file names. Words typed after the script name are available inside it as `$1`, `$2` and so on. `$#` is their number, and `"$@"` stands for all of them.
-
-If the script `energy.sh` contains `grep "Total energy" "$1"`, then `./energy.sh results/si_5.40.log` prints the energy from that file, and the same script works for every other file.
-
-## Loops
-
-A loop repeats commands for each item in a list. This is where scripts save the most time.
+Give a value a name, then use it with `$`.
 
 ```bash
-for f in results/*.log
+mat="Si"
+echo "Material: $mat"
+```
+
+```text
+Material: Si
+```
+
+| Write | Not | Because |
+|---|---|---|
+| `a=5` | `a = 5` | No spaces around `=` |
+| `"$file"` | `$file` | Without quotes, a name with a space falls apart |
+| `"${mat}_new"` | `"$mat_new"` | Braces show where the name ends |
+| `"$mat"` | `'$mat'` | Single quotes print `$mat` literally |
+
+Store the output of a command with `$( )`:
+
+```bash
+n=$(ls results/*.log | wc -l)
+echo "There are $n files"
+```
+
+```text
+There are 7 files
+```
+
+## Make it work for any file
+
+`$1` is the first word you type after the script name.
+
+::::{grid} 1 1 2 2
+:gutter: 2
+
+:::{grid-item-card} The script
+```bash
+#!/bin/bash
+grep "Total energy" "$1"
+```
+:::
+:::{grid-item-card} Use it
+```bash
+bash energy.sh results/si_5.40.log
+```
+
+```text
+Total energy = -43.35900 eV
+```
+:::
+::::
+
+## Loops: do it for every file
+
+```{figure} figures/n5_loop.png
+:width: 90%
+
+The loop takes the next file in each round and runs the same commands.
+```
+
+```bash
+for f in results/si_5.3*.log
 do
-    echo "Processing $f"
+    echo "$f"
     tail -n 1 "$f"
 done
 ```
 
-The variable `f` takes each matching file name in turn. The list can also be written out, as in `for a in 5.30 5.40 5.50`.
+```text
+results/si_5.30.log
+Status: CONVERGED
+results/si_5.35.log
+Status: CONVERGED
+```
 
-A useful trick is to test a loop by putting `echo` in front of the command. The loop then prints what it would do without doing it. Remove the `echo` when the list looks right.
+```{admonition} Test a loop first
+:class: tip
+Put `echo` in front of a dangerous command: `echo rm "$f"`. The loop then only shows what it would do. Remove `echo` when the list looks right.
+```
 
-## Conditions
-
-An `if` statement runs commands only when a test succeeds:
+## Decisions: if
 
 ```bash
 if grep -q "Status: CONVERGED" "$f"
 then
-    echo "$f is finished"
+    echo "$f is fine"
 else
     echo "$f needs attention"
 fi
 ```
 
-The test is itself a command. Every command returns an exit status, which is 0 for success and another number for failure, and `if` checks this number. The option `-q` keeps `grep` quiet, because only its exit status is needed here.
-
-Tests on files and values are written in square brackets, with spaces inside them:
+Common tests. The spaces inside the brackets are necessary.
 
 | Test | True if |
 |---|---|
-| `[ -f name ]` | the file exists |
-| `[ -d name ]` | the directory exists |
-| `[ "$a" = "$b" ]` | two texts are equal |
-| `[ "$n" -gt 5 ]` | the whole number n is greater than 5 (also `-lt`, `-eq`, `-ne`) |
+| `[ -f name ]` | The file exists |
+| `[ -d name ]` | The directory exists |
+| `[ "$a" = "$b" ]` | Two texts are equal |
+| `[ "$n" -gt 5 ]` | n is greater than 5 |
 
-Two short forms are common. `cmd1 && cmd2` runs the second command only if the first succeeded, and `cmd1 || cmd2` only if it failed. For example, `cd results && rm *.tmp` deletes nothing if the directory does not exist.
+## Stop when something fails
 
-## Failing safely
+By default a script carries on after an error. This can be dangerous:
 
-By default, a script carries on after an error. This can be dangerous: if `cd` fails, the commands that follow run in the wrong directory. Start your scripts with
+::::{grid} 1 1 2 2
+:gutter: 2
+
+:::{grid-item-card} Dangerous
+```bash
+cd old_results
+rm *.log
+```
+
+If `old_results` does not exist, the files **here** are deleted.
+:::
+:::{grid-item-card} Safe
+```bash
+cd old_results && rm *.log
+```
+
+`&&` runs the second command only if the first one worked.
+:::
+::::
+
+Start longer scripts with these two lines. The script then stops at most errors and at variables you forgot to set.
 
 ```bash
 #!/bin/bash
 set -euo pipefail
 ```
 
-With `-e` the script stops at the first command that fails, with `-u` it stops when a variable has not been set, and `pipefail` makes a pipeline fail if any part of it fails. There are exceptions, for example commands tested by `if`, so this line is a safety net and not a guarantee.
-
-```{admonition} An empty variable can be destructive
-:class: warning
-If `dir` is not set, `rm -r "$dir"/*` becomes `rm -r /*`, which tries to delete the whole system. `set -u` stops the script before this happens. Test any script that deletes files with `echo` first.
-```
-
-To see what a script does, run it with `bash -x script.sh`. Each command is printed before it runs. The free tool ShellCheck finds many typical mistakes automatically.
-
-## Good habits
-
-Write a comment at the top that says what the script does and how to use it. Do not change the original data; write results to a new directory. Test on one or two files before running on all of them. If a script grows beyond about fifty lines or needs decimal arithmetic, change to Python.
+To see what a script is doing, run it with `bash -x script.sh`.
 
 ```{admonition} Key idea
 :class: important
-If you do something three times, write a script. It is faster, it does not forget a file, and it documents your work.
+If you do something three times, write a script. It never forgets a file, and it shows later what you did.
 ```
 
-## Key terms
+## Quick check
 
-Shell script, shebang, comment, variable, quoting, command substitution, argument, loop, condition, exit status, `set -euo pipefail`, debugging.
+:::{dropdown} 1. Why does `n = 5` give an error?
+Because of the spaces. The shell looks for a command called `n`. Write `n=5`.
+:::
 
-## Check your understanding
+:::{dropdown} 2. What do `echo "$HOME"` and `echo '$HOME'` print?
+The first prints your home directory. The second prints the text `$HOME`.
+:::
 
-1. Why does `n = 5` give an error?
-2. What do `echo "$HOME"` and `echo '$HOME'` print?
-3. Write a loop that prints the first line of every `.xyz` file.
-4. What does an exit status of 0 mean?
-5. Why is `cd data && rm *.tmp` safer than writing the two commands on separate lines?
-6. How can you check what a loop will do before it changes any files?
+::::{dropdown} 3. Write a loop that prints the first line of every `.xyz` file.
+```bash
+for f in structures/*.xyz
+do
+    head -n 1 "$f"
+done
+```
+::::
 
-## Further reading
+:::{dropdown} 4. How do you check a loop before it deletes anything?
+Put `echo` in front of the command.
+:::
 
-- Software Carpentry, [Loops](https://swcarpentry.github.io/shell-novice/05-loop.html) and [Shell Scripts](https://swcarpentry.github.io/shell-novice/06-script.html).
-- [ShellCheck](https://www.shellcheck.net), an automatic checker for shell scripts.
+Next: [Lab 5](../labs/Lab5.md), automate a whole set of calculations.

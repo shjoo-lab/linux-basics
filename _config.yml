@@ -15,3 +15,4 @@ html:
 sphinx:
   config:
     myst_heading_anchors: 2
+    myst_linkify_fuzzy_links: false

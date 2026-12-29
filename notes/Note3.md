@@ -2,118 +2,190 @@
 
 ```{admonition} In this chapter
 :class: tip
-How to send output to a file, how to join small commands with pipes, and how to search, sort and reshape text so that a few words of typing replace an hour of copying numbers by hand.
+Find the one number you need in a hundred output files, without opening any of them.
 ```
 
-## Small tools that work together
+## The idea: small tools in a row
 
-Unix follows a simple design: each program does one job well, reads text and writes text. Because they share this common format, programs can be joined in ways their authors never planned. Learning ten small tools and one way to join them gives you hundreds of useful combinations.
-
-## Three streams
-
-Every command has three channels. Standard input is where it reads, standard output is where it writes results, and standard error is where it writes error messages. Normally both outputs appear on the screen, which hides the fact that they are separate.
-
-Redirection sends a stream to a file instead:
-
-| Syntax | Effect |
-|---|---|
-| `cmd > file` | write output to a file, replacing its contents |
-| `cmd >> file` | add output to the end of a file |
-| `cmd 2> file` | write error messages to a file |
-| `cmd > file 2>&1` | write both to the same file |
-| `cmd < file` | read input from a file |
-
-```{admonition} The file is emptied first
-:class: warning
-`>` empties the target before the command even starts. `sort data.txt > data.txt` therefore destroys the data. Always write to a new file.
-```
-
-## Pipes
-
-The pipe, `|`, sends the output of one command directly into the next. No temporary file is needed.
+Each command does one small job. The pipe `|` hands the result to the next one.
 
 ```{figure} figures/n3_pipe.png
 :width: 100%
 
-A pipeline that finds the wurtzite material with the smallest band gap. Each step passes a smaller or better ordered piece of text to the next.
+Which wurtzite material has the smallest band gap? Three small tools find it.
 ```
 
-Build a pipeline step by step. Run the first command, look at the output, add the next one, and look again. When the result is right, redirect it to a file.
-
-## Searching with grep
-
-`grep` prints the lines that contain a pattern. It is probably the command you will use most with simulation output.
-
-| Option | Effect |
-|---|---|
-| `-i` | ignore upper and lower case |
-| `-v` | print the lines that do not match |
-| `-c` | count matching lines |
-| `-n` | show line numbers |
-| `-l` | show only the names of matching files |
-| `-h` | leave out the file names |
-| `-r` | search all files in a directory |
-| `-A 3`, `-B 3` | also show 3 lines after or before |
-
-The pattern can be more than a word. In a regular expression some characters have a special meaning: `^` is the start of a line, `$` is the end, `.` is any single character, and `[0-9]` is any digit. So `grep "^Si"` finds only lines that begin with Si. Put patterns in quotes so that the shell leaves them alone.
-
-```{admonition} Two pattern languages
-:class: note
-Wildcards and regular expressions look similar but are different. In a wildcard, `*` alone means "anything". In a regular expression, `*` means "the previous character, repeated any number of times", and "anything" is written `.*`. The shell uses wildcards for file names; `grep`, `sed` and `awk` use regular expressions for text.
+```bash
+grep wurtzite data/materials.csv | sort -t, -k2,2n | head -n 1
 ```
-
-## Counting and sorting
-
-`wc -l` counts lines. `sort` orders them alphabetically, or by value with `-n`, and `-r` reverses the order. For tables, `-t` sets the separator and `-k` selects the column, so `sort -t, -k2,2n` sorts a comma-separated file by the number in column 2.
-
-`uniq` removes repeated lines, but only when they are next to each other. It is therefore nearly always used after `sort`. With `-c` it also counts them, and `sort | uniq -c` becomes a simple histogram.
-
-## Columns with cut and awk
-
-`cut` picks columns out of a table with a single-character separator: `cut -d, -f1,3` keeps columns 1 and 3 of a CSV file.
-
-Simulation output is usually aligned with a varying number of spaces, and there `awk` is the better choice. It splits every line into fields at white space and names them `$1`, `$2` and so on. `$NF` is the last field and `$0` the whole line. The basic form is
 
 ```text
-awk 'condition {action}' file
+CdS,2.42,4.82,wurtzite
 ```
 
-The action is carried out on every line for which the condition is true, and if there is no condition it is carried out on all lines. The option `-F,` sets the separator to a comma.
+Build such a line step by step: run the first command, look, add the next one, look again.
 
-```{admonition} Worked example: extracting an energy
-:class: note
-A log file contains the line `Total energy = -43.36971 eV`. Split at the spaces, `$1` is `Total`, `$2` is `energy`, `$3` is `=`, `$4` is the number and `$5` the unit. So `awk '/Total energy/ {print $4}' file.log` prints only `-43.36971`.
+## grep: find lines
+
+```bash
+grep "Total energy" results/si_5.45.log
 ```
 
-awk can also calculate. `awk -F, 'NR > 1 {sum += $2} END {print sum/(NR-1)}'` averages column 2 of a table with one header line. `NR` is the number of the current line, so `NR > 1` skips the header, and the `END` action runs after the last line.
+```text
+Total energy = -43.36971 eV
+```
 
-## Replacing text with sed
+| Option | What it does |
+|---|---|
+| `-i` | Ignore upper and lower case |
+| `-v` | Show lines that do **not** match |
+| `-c` | Count the lines |
+| `-l` | Show only the file names |
+| `-r` | Search a whole directory |
 
-`sed 's/old/new/'` replaces the first match on each line, and a final `g` replaces every match. By default `sed` prints the changed text and leaves the file as it is, so you can check the result before saving it to a new file. This is a convenient way to make many input files from one template.
+Two signs make a search more exact: `^` is the start of a line and `$` is the end. `grep "^Si,"` finds silicon but not SiC.
+
+## A toolbox
+
+::::{tab-set}
+:::{tab-item} wc
+Count lines.
+
+```bash
+wc -l data/materials.csv
+```
+
+```text
+16 data/materials.csv
+```
+:::
+:::{tab-item} sort
+Put lines in order. `-n` sorts as numbers, `-r` reverses.
+
+```bash
+sort -t, -k2,2n data/materials.csv
+```
+
+`-t,` means the columns are separated by commas, and `-k2,2n` means sort by column 2 as a number.
+:::
+:::{tab-item} cut
+Take a column out of a table.
+
+```bash
+cut -d, -f1 data/materials.csv | head -n 3
+```
+
+```text
+formula
+Si
+Ge
+```
+:::
+:::{tab-item} uniq
+Count equal lines. It compares only neighbours, so sort first.
+
+```bash
+tail -n +2 data/materials.csv | cut -d, -f4 | sort | uniq -c
+```
+
+```text
+      3 diamond
+      1 perovskite
+      2 rocksalt
+      1 rutile
+      4 wurtzite
+      4 zincblende
+```
+:::
+:::{tab-item} awk
+Take columns separated by any number of spaces. `$4` is the fourth word.
+
+```bash
+awk '/Total energy/ {print $4}' results/si_5.45.log
+```
+
+```text
+-43.36971
+```
+:::
+:::{tab-item} sed
+Replace text.
+
+```bash
+sed 's/Si/Ge/' file.txt
+```
+
+The result appears on the screen; the file itself does not change.
+:::
+::::
+
+## Save the result
+
+```{figure} figures/n3_streams.png
+:width: 85%
+
+A command has two outputs. `>` sends the normal one to a file, and `2>` the error messages.
+```
+
+| Write | Effect |
+|---|---|
+| `cmd > file` | Save to a file. **Old contents are lost** |
+| `cmd >> file` | Add to the end of a file |
+| `cmd 2> file` | Save only the error messages |
+
+```{admonition} Never write to the file you are reading
+:class: warning
+`sort data.txt > data.txt` leaves you with an empty file. Use a new name.
+```
+
+## Try it here
+
+Seven tasks, from a simple search to a full pipeline.
+
+```{raw} html
+<div class="practice-terminal" data-set="text"></div>
+<noscript>This exercise needs JavaScript. You can do the same steps in Lab 3.</noscript>
+```
+
+:::{dropdown} Need a hint?
+1. `grep word file`
+2. Add `-c`
+3. A wildcard gives you all log files: `results/*.log`
+4. `grep -l` prints file names. Look for `NOT CONVERGED`, in quotes
+5. `sort -t, -k2,2n file`
+6. Join the first and the fifth answer with `|`, then `| head -n 1`
+7. Press the up arrow and add `> answer.txt`
+:::
+
+## Do not mix them up
+
+| | Wildcard | Pattern for `grep` |
+|---|---|---|
+| Works on | file names | text inside files |
+| "Anything" is | `*` | `.*` |
+| Example | `ls si*.log` | `grep "si.*log" list.txt` |
 
 ```{admonition} Key idea
 :class: important
-Never copy numbers from output files by hand. A pipeline is faster, makes no typing errors, and can be run again when the data change.
+Never copy numbers from output files by hand. A pipeline is faster, makes no typing errors, and can be run again tomorrow.
 ```
 
-## When to stop
+## Quick check
 
-Command-line tools are best for quick questions about text. If a pipeline becomes longer than a line or two, or you need plots, fits or tables with several data types, write a short Python script instead. The two work well together: use the shell to collect the numbers into one clean file and Python to analyse them.
+:::{dropdown} 1. What is the difference between `>` and `>>`?
+`>` replaces the contents of the file. `>>` adds to the end.
+:::
 
-## Key terms
+:::{dropdown} 2. `grep CONVERGED results/*.log` also shows the failed run. Why?
+Its line says `NOT CONVERGED`, which contains the word too. Search for `"Status: CONVERGED"` instead.
+:::
 
-Standard input, standard output, standard error, redirection, pipe, pipeline, `grep`, regular expression, `sort`, `uniq`, `cut`, field, `awk`, `sed`.
+:::{dropdown} 3. Why do we write `sort | uniq -c` and not only `uniq -c`?
+`uniq` compares only neighbouring lines. Sorting brings equal lines together.
+:::
 
-## Check your understanding
+:::{dropdown} 4. What does `grep -v "^#" input.txt | wc -l` tell you?
+How many lines do not start with `#`, for example the lines of an input file that are not comments.
+:::
 
-1. What is the difference between `>` and `>>`?
-2. Why does `sort names.txt > names.txt` lose the data?
-3. Write a command that counts how many files in `results` contain the word `CONVERGED`. Which other files might it match by accident?
-4. Why is `sort` normally used before `uniq`?
-5. What does `awk '{print $NF}' file` print?
-6. Explain in words what `grep -v "^#" input.txt | wc -l` does.
-
-## Further reading
-
-- Software Carpentry, [Pipes and Filters](https://swcarpentry.github.io/shell-novice/04-pipefilter.html) and [Finding Things](https://swcarpentry.github.io/shell-novice/07-find.html).
-- [The GNU Awk User's Guide](https://www.gnu.org/software/gawk/manual/).
+Next: [Lab 3](../labs/Lab3.md), collect energies from real-looking output files.

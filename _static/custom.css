@@ -30,3 +30,7 @@
   color: inherit; font: inherit; caret-color: #fff;
 }
 .pt-screen:focus-within { box-shadow: 0 0 0 3px rgba(42, 110, 187, .45); }
+.pt-err { color: #ffb4a2; }
+.permission-calculator input { width: 1.2rem; height: 1.2rem; }
+.permission-calculator .pc-out { font-size: 1.2rem; }
+.practice-terminal, .permission-calculator { margin-bottom: 1.2rem; }

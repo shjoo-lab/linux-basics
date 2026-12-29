@@ -1,138 +1,435 @@
-/* Small practice terminal for the lecture notes. It imitates a few commands on a
-   copy of the practice files; nothing runs on a real computer. */
+/* Small practice terminal and permission calculator for the lecture notes.
+   The terminal imitates a few commands on a copy of the practice files in the
+   browser. Nothing runs on a real computer. Type "reset" to start again. */
 (function () {
   "use strict";
-  var FS = {"home": {"student": {"linux-lab": {".hidden_note": "You found the hidden file. Names that start with a dot are hidden by default.\n", "README.txt": "Practice files for the Linux Basics course\n\nstructures/  small crystal structures in XYZ format\nresults/     output of a lattice-parameter scan for silicon\ndata/        a table of semiconductors and insulators\n\nThe files in results/ are synthetic. They imitate the output of a\nsimulation code so that you can practise on them. Do not use the\nenergies for research. The values in data/ are approximate.\n", "data": {"materials.csv": "formula,band_gap_eV,density_g_cm3,structure\nSi,1.12,2.33,diamond\nGe,0.66,5.32,diamond\nC,5.47,3.52,diamond\nGaAs,1.42,5.32,zincblende\nInP,1.34,4.81,zincblende\nCdTe,1.50,5.85,zincblende\nSiC,2.36,3.21,zincblende\nGaN,3.40,6.15,wurtzite\nAlN,6.20,3.26,wurtzite\nZnO,3.30,5.61,wurtzite\nCdS,2.42,4.82,wurtzite\nMgO,7.80,3.58,rocksalt\nNaCl,8.50,2.16,rocksalt\nTiO2,3.00,4.23,rutile\nSrTiO3,3.25,5.12,perovskite\n"}, "results": {"si_5.30.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.30 Angstrom\n\nSCF cycle  1  E = -42.95490 eV  dE = 3.30e-01\nSCF cycle  2  E = -43.22769 eV  dE = 5.74e-02\nSCF cycle  3  E = -43.27510 eV  dE = 9.97e-03\nSCF cycle  4  E = -43.28334 eV  dE = 1.73e-03\nSCF cycle  5  E = -43.28477 eV  dE = 3.01e-04\nSCF cycle  6  E = -43.28502 eV  dE = 5.23e-05\nSCF cycle  7  E = -43.28506 eV  dE = 9.09e-06\n\nTotal energy = -43.28507 eV\nStatus: CONVERGED\n", "si_5.35.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.35 Angstrom\n\nSCF cycle  1  E = -43.00127 eV  dE = 3.30e-01\nSCF cycle  2  E = -43.27406 eV  dE = 5.74e-02\nSCF cycle  3  E = -43.32147 eV  dE = 9.97e-03\nSCF cycle  4  E = -43.32970 eV  dE = 1.73e-03\nSCF cycle  5  E = -43.33114 eV  dE = 3.01e-04\nSCF cycle  6  E = -43.33138 eV  dE = 5.23e-05\nSCF cycle  7  E = -43.33143 eV  dE = 9.09e-06\n\nTotal energy = -43.33144 eV\nStatus: CONVERGED\n", "si_5.40.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.40 Angstrom\n\nSCF cycle  1  E = -43.02883 eV  dE = 3.30e-01\nSCF cycle  2  E = -43.30162 eV  dE = 5.74e-02\nSCF cycle  3  E = -43.34903 eV  dE = 9.97e-03\nSCF cycle  4  E = -43.35726 eV  dE = 1.73e-03\nSCF cycle  5  E = -43.35870 eV  dE = 3.01e-04\nSCF cycle  6  E = -43.35894 eV  dE = 5.23e-05\nSCF cycle  7  E = -43.35899 eV  dE = 9.09e-06\n\nTotal energy = -43.35900 eV\nStatus: CONVERGED\n", "si_5.45.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.45 Angstrom\n\nSCF cycle  1  E = -43.03954 eV  dE = 3.30e-01\nSCF cycle  2  E = -43.31233 eV  dE = 5.74e-02\nSCF cycle  3  E = -43.35974 eV  dE = 9.97e-03\nSCF cycle  4  E = -43.36797 eV  dE = 1.73e-03\nSCF cycle  5  E = -43.36941 eV  dE = 3.01e-04\nSCF cycle  6  E = -43.36966 eV  dE = 5.23e-05\nSCF cycle  7  E = -43.36970 eV  dE = 9.09e-06\n\nTotal energy = -43.36971 eV\nStatus: CONVERGED\n", "si_5.50.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.50 Angstrom\n\nSCF cycle  1  E = -43.03536 eV  dE = 3.30e-01\nSCF cycle  2  E = -43.30815 eV  dE = 5.74e-02\nSCF cycle  3  E = -43.35556 eV  dE = 9.97e-03\nSCF cycle  4  E = -43.36379 eV  dE = 1.73e-03\nSCF cycle  5  E = -43.36523 eV  dE = 3.01e-04\nSCF cycle  6  E = -43.36547 eV  dE = 5.23e-05\nSCF cycle  7  E = -43.36552 eV  dE = 9.09e-06\n\nTotal energy = -43.36553 eV\nStatus: CONVERGED\n", "si_5.55.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.55 Angstrom\n\nSCF cycle  1  E = -43.01824 eV  dE = 3.30e-01\nSCF cycle  2  E = -43.29104 eV  dE = 5.74e-02\nSCF cycle  3  E = -43.33844 eV  dE = 9.97e-03\nSCF cycle  4  E = -43.34668 eV  dE = 1.73e-03\nSCF cycle  5  E = -43.34811 eV  dE = 3.01e-04\nSCF cycle  6  E = -43.34836 eV  dE = 5.23e-05\nSCF cycle  7  E = -43.34840 eV  dE = 9.09e-06\n\nTotal energy = -43.34841 eV\nStatus: CONVERGED\n", "si_5.60.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.60 Angstrom\n\nSCF cycle  1  E = -42.10883 eV  dE = 1.21e+00\nSCF cycle  2  E = -42.54784 eV  dE = 7.72e-01\nSCF cycle  3  E = -42.82777 eV  dE = 4.93e-01\nSCF cycle  4  E = -43.00625 eV  dE = 3.14e-01\nSCF cycle  5  E = -43.12006 eV  dE = 2.00e-01\nSCF cycle  6  E = -43.19263 eV  dE = 1.28e-01\nSCF cycle  7  E = -43.23890 eV  dE = 8.14e-02\nSCF cycle  8  E = -43.26841 eV  dE = 5.19e-02\nSCF cycle  9  E = -43.28722 eV  dE = 3.31e-02\nSCF cycle 10  E = -43.29921 eV  dE = 2.11e-02\nSCF cycle 11  E = -43.30686 eV  dE = 1.35e-02\nSCF cycle 12  E = -43.31174 eV  dE = 8.58e-03\n\nTotal energy = -43.31174 eV\nWARNING: maximum number of SCF cycles reached\nStatus: NOT CONVERGED\n"}, "structures": {"GaAs.xyz": "8\nGallium arsenide, zinc blende structure, a = 5.653 Angstrom\nGa    0.0000    0.0000    0.0000\nGa    0.0000    2.8265    2.8265\nGa    2.8265    0.0000    2.8265\nGa    2.8265    2.8265    0.0000\nAs    1.4132    1.4132    1.4132\nAs    1.4132    4.2397    4.2397\nAs    4.2397    1.4132    4.2397\nAs    4.2397    4.2397    1.4132\n", "MgO.xyz": "8\nMagnesium oxide, rock salt structure, a = 4.212 Angstrom\nMg    0.0000    0.0000    0.0000\nMg    0.0000    2.1060    2.1060\nMg    2.1060    0.0000    2.1060\nMg    2.1060    2.1060    0.0000\nO     2.1060    0.0000    0.0000\nO     2.1060    2.1060    2.1060\nO     0.0000    0.0000    2.1060\nO     0.0000    2.1060    0.0000\n", "NaCl.xyz": "8\nSodium chloride, rock salt structure, a = 5.640 Angstrom\nNa    0.0000    0.0000    0.0000\nNa    0.0000    2.8200    2.8200\nNa    2.8200    0.0000    2.8200\nNa    2.8200    2.8200    0.0000\nCl    2.8200    0.0000    0.0000\nCl    2.8200    2.8200    2.8200\nCl    0.0000    0.0000    2.8200\nCl    0.0000    2.8200    0.0000\n", "Si.xyz": "8\nSilicon, diamond structure, a = 5.431 Angstrom\nSi    0.0000    0.0000    0.0000\nSi    0.0000    2.7155    2.7155\nSi    2.7155    0.0000    2.7155\nSi    2.7155    2.7155    0.0000\nSi    1.3578    1.3578    1.3578\nSi    1.3578    4.0732    4.0732\nSi    4.0732    1.3578    4.0732\nSi    4.0732    4.0732    1.3578\n"}}}}, "etc": {}, "tmp": {}, "usr": {}};
-  var HOME = "/home/student";
+  var FILES = {"etc": {}, "home": {"student": {"linux-lab": {".hidden_note": "You found the hidden file. Names that start with a dot are hidden by default.\n", "README.txt": "Practice files for the Linux Basics course\n\nstructures/  small crystal structures in XYZ format\nresults/     output of a lattice-parameter scan for silicon\ndata/        a table of semiconductors and insulators\n\nThe files in results/ are synthetic. They imitate the output of a\nsimulation code so that you can practise on them. Do not use the\nenergies for research. The values in data/ are approximate.\n", "data": {"materials.csv": "formula,band_gap_eV,density_g_cm3,structure\nSi,1.12,2.33,diamond\nGe,0.66,5.32,diamond\nC,5.47,3.52,diamond\nGaAs,1.42,5.32,zincblende\nInP,1.34,4.81,zincblende\nCdTe,1.50,5.85,zincblende\nSiC,2.36,3.21,zincblende\nGaN,3.40,6.15,wurtzite\nAlN,6.20,3.26,wurtzite\nZnO,3.30,5.61,wurtzite\nCdS,2.42,4.82,wurtzite\nMgO,7.80,3.58,rocksalt\nNaCl,8.50,2.16,rocksalt\nTiO2,3.00,4.23,rutile\nSrTiO3,3.25,5.12,perovskite\n"}, "results": {"si_5.30.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.30 Angstrom\n\nSCF cycle  1  E = -42.95490 eV  dE = 3.30e-01\nSCF cycle  2  E = -43.22769 eV  dE = 5.74e-02\nSCF cycle  3  E = -43.27510 eV  dE = 9.97e-03\nSCF cycle  4  E = -43.28334 eV  dE = 1.73e-03\nSCF cycle  5  E = -43.28477 eV  dE = 3.01e-04\nSCF cycle  6  E = -43.28502 eV  dE = 5.23e-05\nSCF cycle  7  E = -43.28506 eV  dE = 9.09e-06\n\nTotal energy = -43.28507 eV\nStatus: CONVERGED\n", "si_5.35.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.35 Angstrom\n\nSCF cycle  1  E = -43.00127 eV  dE = 3.30e-01\nSCF cycle  2  E = -43.27406 eV  dE = 5.74e-02\nSCF cycle  3  E = -43.32147 eV  dE = 9.97e-03\nSCF cycle  4  E = -43.32970 eV  dE = 1.73e-03\nSCF cycle  5  E = -43.33114 eV  dE = 3.01e-04\nSCF cycle  6  E = -43.33138 eV  dE = 5.23e-05\nSCF cycle  7  E = -43.33143 eV  dE = 9.09e-06\n\nTotal energy = -43.33144 eV\nStatus: CONVERGED\n", "si_5.40.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.40 Angstrom\n\nSCF cycle  1  E = -43.02883 eV  dE = 3.30e-01\nSCF cycle  2  E = -43.30162 eV  dE = 5.74e-02\nSCF cycle  3  E = -43.34903 eV  dE = 9.97e-03\nSCF cycle  4  E = -43.35726 eV  dE = 1.73e-03\nSCF cycle  5  E = -43.35870 eV  dE = 3.01e-04\nSCF cycle  6  E = -43.35894 eV  dE = 5.23e-05\nSCF cycle  7  E = -43.35899 eV  dE = 9.09e-06\n\nTotal energy = -43.35900 eV\nStatus: CONVERGED\n", "si_5.45.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.45 Angstrom\n\nSCF cycle  1  E = -43.03954 eV  dE = 3.30e-01\nSCF cycle  2  E = -43.31233 eV  dE = 5.74e-02\nSCF cycle  3  E = -43.35974 eV  dE = 9.97e-03\nSCF cycle  4  E = -43.36797 eV  dE = 1.73e-03\nSCF cycle  5  E = -43.36941 eV  dE = 3.01e-04\nSCF cycle  6  E = -43.36966 eV  dE = 5.23e-05\nSCF cycle  7  E = -43.36970 eV  dE = 9.09e-06\n\nTotal energy = -43.36971 eV\nStatus: CONVERGED\n", "si_5.50.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.50 Angstrom\n\nSCF cycle  1  E = -43.03536 eV  dE = 3.30e-01\nSCF cycle  2  E = -43.30815 eV  dE = 5.74e-02\nSCF cycle  3  E = -43.35556 eV  dE = 9.97e-03\nSCF cycle  4  E = -43.36379 eV  dE = 1.73e-03\nSCF cycle  5  E = -43.36523 eV  dE = 3.01e-04\nSCF cycle  6  E = -43.36547 eV  dE = 5.23e-05\nSCF cycle  7  E = -43.36552 eV  dE = 9.09e-06\n\nTotal energy = -43.36553 eV\nStatus: CONVERGED\n", "si_5.55.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.55 Angstrom\n\nSCF cycle  1  E = -43.01824 eV  dE = 3.30e-01\nSCF cycle  2  E = -43.29104 eV  dE = 5.74e-02\nSCF cycle  3  E = -43.33844 eV  dE = 9.97e-03\nSCF cycle  4  E = -43.34668 eV  dE = 1.73e-03\nSCF cycle  5  E = -43.34811 eV  dE = 3.01e-04\nSCF cycle  6  E = -43.34836 eV  dE = 5.23e-05\nSCF cycle  7  E = -43.34840 eV  dE = 9.09e-06\n\nTotal energy = -43.34841 eV\nStatus: CONVERGED\n", "si_5.60.log": "Synthetic SCF output for teaching\nSystem: Si  Atoms: 8\nLattice parameter: 5.60 Angstrom\n\nSCF cycle  1  E = -42.10883 eV  dE = 1.21e+00\nSCF cycle  2  E = -42.54784 eV  dE = 7.72e-01\nSCF cycle  3  E = -42.82777 eV  dE = 4.93e-01\nSCF cycle  4  E = -43.00625 eV  dE = 3.14e-01\nSCF cycle  5  E = -43.12006 eV  dE = 2.00e-01\nSCF cycle  6  E = -43.19263 eV  dE = 1.28e-01\nSCF cycle  7  E = -43.23890 eV  dE = 8.14e-02\nSCF cycle  8  E = -43.26841 eV  dE = 5.19e-02\nSCF cycle  9  E = -43.28722 eV  dE = 3.31e-02\nSCF cycle 10  E = -43.29921 eV  dE = 2.11e-02\nSCF cycle 11  E = -43.30686 eV  dE = 1.35e-02\nSCF cycle 12  E = -43.31174 eV  dE = 8.58e-03\n\nTotal energy = -43.31174 eV\nWARNING: maximum number of SCF cycles reached\nStatus: NOT CONVERGED\n"}, "structures": {"GaAs.xyz": "8\nGallium arsenide, zinc blende structure, a = 5.653 Angstrom\nGa    0.0000    0.0000    0.0000\nGa    0.0000    2.8265    2.8265\nGa    2.8265    0.0000    2.8265\nGa    2.8265    2.8265    0.0000\nAs    1.4132    1.4132    1.4132\nAs    1.4132    4.2397    4.2397\nAs    4.2397    1.4132    4.2397\nAs    4.2397    4.2397    1.4132\n", "MgO.xyz": "8\nMagnesium oxide, rock salt structure, a = 4.212 Angstrom\nMg    0.0000    0.0000    0.0000\nMg    0.0000    2.1060    2.1060\nMg    2.1060    0.0000    2.1060\nMg    2.1060    2.1060    0.0000\nO     2.1060    0.0000    0.0000\nO     2.1060    2.1060    2.1060\nO     0.0000    0.0000    2.1060\nO     0.0000    2.1060    0.0000\n", "NaCl.xyz": "8\nSodium chloride, rock salt structure, a = 5.640 Angstrom\nNa    0.0000    0.0000    0.0000\nNa    0.0000    2.8200    2.8200\nNa    2.8200    0.0000    2.8200\nNa    2.8200    2.8200    0.0000\nCl    2.8200    0.0000    0.0000\nCl    2.8200    2.8200    2.8200\nCl    0.0000    0.0000    2.8200\nCl    0.0000    2.8200    0.0000\n", "Si.xyz": "8\nSilicon, diamond structure, a = 5.431 Angstrom\nSi    0.0000    0.0000    0.0000\nSi    0.0000    2.7155    2.7155\nSi    2.7155    0.0000    2.7155\nSi    2.7155    2.7155    0.0000\nSi    1.3578    1.3578    1.3578\nSi    1.3578    4.0732    4.0732\nSi    4.0732    1.3578    4.0732\nSi    4.0732    4.0732    1.3578\n"}}}}, "tmp": {}, "usr": {}};
+  var HOME = "/home/student", LAB = HOME + "/linux-lab";
 
+  /* ---------- file system ---------- */
   function parts(p) { return p.split("/").filter(Boolean); }
   function resolve(cwd, p) {
     if (p === "~" || p.indexOf("~/") === 0) p = HOME + p.slice(1);
     var out = p[0] === "/" ? [] : parts(cwd);
-    parts(p).forEach(function (s) {
-      if (s === "..") out.pop(); else if (s !== ".") out.push(s);
-    });
+    parts(p).forEach(function (s) { if (s === "..") out.pop(); else if (s !== ".") out.push(s); });
     return "/" + out.join("/");
   }
-  function node(path) {
-    var n = FS, s = parts(path);
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function node(fs, path) {
+    var n = fs, s = parts(path);
     for (var i = 0; i < s.length; i++) {
-      if (typeof n !== "object" || !Object.prototype.hasOwnProperty.call(n, s[i])) return undefined;
+      if (!isDir(n) || !has(n, s[i])) return undefined;
       n = n[s[i]];
     }
     return n;
   }
   function isDir(n) { return typeof n === "object"; }
-  function short(p) { return p === HOME || p.indexOf(HOME + "/") === 0 ? "~" + p.slice(HOME.length) : p; }
+  function base(p) { return parts(p).pop() || "/"; }
+  function up(p) { return "/" + parts(p).slice(0, -1).join("/"); }
+  function mine(p) { return p.indexOf(HOME + "/") === 0; }
+  function copy(n) { return JSON.parse(JSON.stringify(n)); }
+  function short(p) { return p === HOME || mine(p) ? "~" + p.slice(HOME.length) : p; }
 
-  function run(st, line) {
-    var w = line.trim().split(/\s+/), cmd = w[0], args = w.slice(1);
-    var opts = args.filter(function (a) { return /^-./.test(a); }).join("").replace(/-/g, "");
-    var names = args.filter(function (a) { return !/^-./.test(a); });
-    switch (cmd) {
-      case "": return "";
-      case "pwd": return st.cwd;
-      case "whoami": return "student";
-      case "echo": return args.join(" ").replace(/["']/g, "");
-      case "clear": st.clear = true; return "";
-      case "help": return "This practice terminal knows: pwd  ls  ls -l  ls -a  cd  cat  whoami  echo  clear";
-      case "cd":
-        if (args.length > 1) return "bash: cd: too many arguments";
-        var to = args[0] === "-" ? st.old : resolve(st.cwd, args[0] || "~"), n = node(to);
-        if (n === undefined) return "bash: cd: " + args[0] + ": No such file or directory";
-        if (!isDir(n)) return "bash: cd: " + args[0] + ": Not a directory";
-        st.old = st.cwd; st.cwd = to;
-        return args[0] === "-" ? to : "";
-      case "ls":
-        var bad = opts.replace(/[la]/g, "");
-        if (bad) return "This practice terminal knows only the options -l and -a.";
-        if (!names.length) names = ["."];
-        return names.map(function (a) {
-          var p = resolve(st.cwd, a), t = node(p);
-          if (t === undefined) return "ls: cannot access '" + a + "': No such file or directory";
-          var list = isDir(t) ? Object.keys(t) : [a];
-          if (opts.indexOf("a") < 0) list = list.filter(function (x) { return x[0] !== "." || !isDir(t); });
-          else if (isDir(t)) list = [".", ".."].concat(list);
-          if (opts.indexOf("l") >= 0) list = list.map(function (x) {
-            var c = isDir(t) ? (x === "." || x === ".." ? {} : t[x]) : t, dd = isDir(c);
-            return (dd ? "drwxr-xr-x" : "-rw-r--r--") + " student " + String(dd ? 4096 : c.length).padStart(5) + " " + x;
-          });
-          var body = list.join(opts.indexOf("l") >= 0 ? "\n" : "  ");
-          return names.length > 1 && isDir(t) ? a + ":\n" + body : body;
-        }).join("\n");
-      case "cat":
-        if (!names.length) return "Give cat the name of a file, for example: cat README.txt";
-        return names.map(function (a) {
-          var t = node(resolve(st.cwd, a));
-          if (t === undefined) return "cat: " + a + ": No such file or directory";
-          if (isDir(t)) return "cat: " + a + ": Is a directory";
-          return t.replace(/\n$/, "");
-        }).join("\n");
-      default: return "bash: " + cmd + ": command not found";
+  /* ---------- reading the command line ---------- */
+  function tokenize(line) {
+    var t = [], cur = null, glob = false, q = "", i, c;
+    function end() { if (cur !== null) t.push({ v: cur, glob: glob }); cur = null; glob = false; }
+    for (i = 0; i < line.length; i++) {
+      c = line[i];
+      if (q) { if (c === q) q = ""; else cur += c; }
+      else if (c === "'" || c === '"') { q = c; if (cur === null) cur = ""; }
+      else if (/\s/.test(c)) end();
+      else if (c === "|") { end(); t.push({ op: "|" }); }
+      else if (c === ">") { end(); if (line[i + 1] === ">") { i++; t.push({ op: ">>" }); } else t.push({ op: ">" }); }
+      else { if (cur === null) cur = ""; if (/[*?[]/.test(c)) glob = true; cur += c; }
     }
+    if (q) throw "The closing quote " + q + " is missing.";
+    end();
+    return t;
+  }
+  function expand(st, w) {
+    if (!w.glob) return [w.v];
+    var cut = w.v.lastIndexOf("/") + 1, dir = w.v.slice(0, cut), pat = w.v.slice(cut);
+    var n = node(st.fs, resolve(st.cwd, dir || "."));
+    if (!isDir(n)) return [w.v];
+    var re = new RegExp("^" + pat.replace(/[.+^${}()|\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$");
+    var hit = Object.keys(n).sort().filter(function (k) { return re.test(k) && (k[0] !== "." || pat[0] === "."); });
+    return hit.length ? hit.map(function (k) { return dir + k; }) : [w.v];
+  }
+  function flags(args, valued) {
+    var o = {}, names = [], m;
+    for (var i = 0; i < args.length; i++) {
+      var a = args[i];
+      if (/^-./.test(a)) {
+        for (var j = 1; j < a.length; j++) {
+          if ((valued || "").indexOf(a[j]) >= 0) { o[a[j]] = a.slice(j + 1) || args[++i] || ""; break; }
+          m = a[j]; o[m] = true;
+        }
+      } else names.push(a);
+    }
+    o.names = names;
+    return o;
+  }
+  function lines(t) { return t === "" ? [] : t.replace(/\n$/, "").split("\n"); }
+  function text(l) { return l.length ? l.join("\n") + "\n" : ""; }
+  var NOFILE = ": No such file or directory";
+
+  /* ---------- commands: each returns { out, err } ---------- */
+  function read(st, cmd, names, stdin) {
+    var r = { files: [], err: [] };
+    if (!names.length) {
+      if (stdin === null) throw cmd + " needs a file name here.";
+      r.files.push({ name: "", text: stdin });
+    }
+    names.forEach(function (a) {
+      var n = node(st.fs, resolve(st.cwd, a));
+      if (n === undefined) r.err.push(cmd + ": " + a + NOFILE);
+      else if (isDir(n)) r.err.push(cmd + ": " + a + ": Is a directory");
+      else r.files.push({ name: a, text: n });
+    });
+    return r;
+  }
+  function put(st, path, value) { node(st.fs, up(path))[base(path)] = value; }
+  function transfer(cmd, st, args) {
+    var o = flags(args), n = o.names, err = [];
+    if (!n.length) return { out: "", err: [cmd + ": missing file operand"] };
+    if (n.length < 2) return { out: "", err: [cmd + ": missing destination file operand after '" + n[0] + "'"] };
+    var dst = n.pop(), dp = resolve(st.cwd, dst), dn = node(st.fs, dp);
+    if (n.length > 1 && !isDir(dn)) return { out: "", err: [cmd + ": target '" + dst + "'" + (dn === undefined ? NOFILE : ": Not a directory")] };
+    n.forEach(function (a) {
+      var sp = resolve(st.cwd, a), sn = node(st.fs, sp), to = isDir(dn) ? dp + "/" + base(sp) : dp;
+      if (sn === undefined) { err.push(cmd + ": cannot stat '" + a + "'" + NOFILE); return; }
+      if (cmd === "cp" && isDir(sn) && !o.r && !o.R && !o.a) { err.push("cp: -r not specified; omitting directory '" + a + "'"); return; }
+      if (!isDir(node(st.fs, up(to)))) { err.push(cmd + ": cannot " + (cmd === "cp" ? "create regular file '" + dst + "'" : "move '" + a + "' to '" + dst + "'") + NOFILE); return; }
+      if (!mine(to) || (cmd === "mv" && !mine(sp))) { err.push(cmd + ": '" + dst + "': Permission denied"); return; }
+      if (to === sp) { err.push(cmd + ": '" + a + "' and '" + dst + "' are the same file"); return; }
+      if (to.indexOf(sp + "/") === 0) { err.push(cmd + ": cannot put a directory into itself"); return; }
+      put(st, to, copy(sn));
+      if (cmd === "mv") delete node(st.fs, up(sp))[base(sp)];
+    });
+    return { out: "", err: err };
+  }
+  var CMD = {
+    pwd: function (st) { return st.cwd + "\n"; },
+    whoami: function () { return "student\n"; },
+    echo: function (st, a) { return a.join(" ") + "\n"; },
+    clear: function (st) { st.clear = true; return ""; },
+    help: function (st) { return "This practice terminal knows:\n  " + st.set.help + "\n  Also: clear, reset (start again)\n"; },
+    cd: function (st, a) {
+      if (a.length > 1) return { out: "", err: ["bash: cd: too many arguments"] };
+      var to = a[0] === "-" ? st.old : resolve(st.cwd, a[0] || "~"), n = node(st.fs, to);
+      if (n === undefined) return { out: "", err: ["bash: cd: " + a[0] + NOFILE] };
+      if (!isDir(n)) return { out: "", err: ["bash: cd: " + a[0] + ": Not a directory"] };
+      st.old = st.cwd; st.cwd = to;
+      return a[0] === "-" ? to + "\n" : "";
+    },
+    ls: function (st, args, stdin, piped) {
+      var o = flags(args), err = [], loose = [], blocks = [], n = o.names.length ? o.names : ["."];
+      Object.keys(o).forEach(function (k) { if (k.length === 1 && "la1h".indexOf(k) < 0) throw "This practice terminal knows only the options -l and -a of ls."; });
+      function row(name, c) {
+        if (!o.l) return name;
+        return (isDir(c) ? "drwxr-xr-x" : "-rw-r--r--") + " student " + String(isDir(c) ? 4096 : c.length).padStart(5) + " " + name;
+      }
+      function join(l) { return l.join(o.l || o["1"] || piped ? "\n" : "  "); }
+      n.forEach(function (a) {
+        var t = node(st.fs, resolve(st.cwd, a));
+        if (t === undefined) { err.push("ls: cannot access '" + a + "'" + NOFILE); return; }
+        if (!isDir(t)) { loose.push(row(a, t)); return; }
+        var k = Object.keys(t).sort().filter(function (x) { return o.a || x[0] !== "."; });
+        var l = (o.a ? [row(".", {}), row("..", {})] : []).concat(k.map(function (x) { return row(x, t[x]); }));
+        blocks.push((n.length > 1 ? a + ":\n" : "") + join(l));
+      });
+      if (loose.length) blocks.unshift(join(loose));
+      return { out: blocks.length ? blocks.join("\n\n").replace(/\n*$/, "\n").replace(/^\n$/, "") : "", err: err };
+    },
+    cat: function (st, a, i) {
+      var r = read(st, "cat", flags(a).names, i);
+      return { out: r.files.map(function (f) { return f.text; }).join(""), err: r.err };
+    },
+    head: function (st, a, i) { return ends("head", st, a, i); },
+    tail: function (st, a, i) { return ends("tail", st, a, i); },
+    wc: function (st, a, i) {
+      var o = flags(a), r = read(st, "wc", o.names, i), sum = 0;
+      var l = r.files.map(function (f) {
+        var c = lines(f.text).length; sum += c;
+        return (o.l ? c : c + " " + (f.text.match(/\S+/g) || []).length + " " + f.text.length) + (f.name ? " " + f.name : "");
+      });
+      if (l.length > 1 && o.l) { var w = String(r.files.reduce(function (z, f) { return z + f.text.length; }, 0)).length; l = l.map(function (x) { return x.replace(/^\d+/, function (d) { return d.padStart(w); }); }); l.push(String(sum).padStart(w) + " total"); }
+      return { out: text(l), err: r.err };
+    },
+    grep: function (st, a, i) {
+      var o = flags(a), pat = o.names.shift(), re;
+      if (pat === undefined) return { out: "", err: ["Usage: grep PATTERN FILE"] };
+      try { re = new RegExp(pat, o.i ? "i" : ""); } catch (e) { throw "This pattern is not valid."; }
+      var r = read(st, "grep", o.names, i), many = o.names.length > 1 && !o.h, out = [];
+      r.files.forEach(function (f) {
+        var hit = [];
+        lines(f.text).forEach(function (l, k) { if (re.test(l) !== !!o.v) hit.push((many ? f.name + ":" : "") + (o.n ? k + 1 + ":" : "") + l); });
+        if (o.l) { if (hit.length) out.push(f.name); }
+        else if (o.c) out.push((many ? f.name + ":" : "") + hit.length);
+        else out = out.concat(hit);
+      });
+      return { out: text(out), err: r.err };
+    },
+    sort: function (st, a, i) {
+      var o = flags(a, "tk"), r = read(st, "sort", o.names, i), all = [];
+      var k = /^(\d+)(?:,(\d+))?([nr]*)$/.exec(o.k || ""), num = o.n || (k && /n/.test(k[3])), rev = o.r || (k && /r/.test(k[3]));
+      if (o.k && !k) throw "Write the column like this: -k2,2n";
+      r.files.forEach(function (f) { all = all.concat(lines(f.text)); });
+      function key(l) {
+        if (!k) return l;
+        var p = o.t ? l.split(o.t) : l.trim().split(/\s+/);
+        return p.slice(k[1] - 1, k[2] ? +k[2] : undefined).join(o.t || " ");
+      }
+      function cmp(x, y) { return x < y ? -1 : x > y ? 1 : 0; }
+      all.sort(function (x, y) {
+        var u = key(x), v = key(y), c = num ? (parseFloat(u) || 0) - (parseFloat(v) || 0) : cmp(u, v);
+        return c ? c * (rev ? -1 : 1) : cmp(x, y) * (o.r ? -1 : 1);
+      });
+      return { out: text(all), err: r.err };
+    },
+    uniq: function (st, a, i) {
+      var o = flags(a), r = read(st, "uniq", o.names, i), g = [];
+      r.files.forEach(function (f) { lines(f.text).forEach(function (l) { var e = g[g.length - 1]; if (e && e[1] === l) e[0]++; else g.push([1, l]); }); });
+      return { out: text(g.map(function (e) { return o.c ? String(e[0]).padStart(7) + " " + e[1] : e[1]; })), err: r.err };
+    },
+    cut: function (st, a, i) {
+      var o = flags(a, "df"), r = read(st, "cut", o.names, i), out = [];
+      if (!/^\d+(,\d+)*$/.test(o.f || "")) throw "Tell cut which column you want, for example: cut -d, -f1";
+      var d = o.d || "\t", f = o.f.split(",").map(Number).sort(function (x, y) { return x - y; });
+      r.files.forEach(function (x) { lines(x.text).forEach(function (l) {
+        var p = l.split(d); out.push(p.length < 2 ? l : f.filter(function (n) { return n <= p.length; }).map(function (n) { return p[n - 1]; }).join(d));
+      }); });
+      return { out: text(out), err: r.err };
+    },
+    cp: function (st, a) { return transfer("cp", st, a); },
+    mv: function (st, a) { return transfer("mv", st, a); },
+    mkdir: function (st, a) {
+      var o = flags(a), err = [];
+      if (!o.names.length) err.push("mkdir: missing operand");
+      o.names.forEach(function (n) {
+        var p = resolve(st.cwd, n);
+        if (!mine(p)) { err.push("mkdir: cannot create directory ‘" + n + "’: Permission denied"); return; }
+        if (o.p) {
+          var c = "";
+          for (var s = parts(p), i = 0; i < s.length; i++) {
+            c += "/" + s[i];
+            var q = node(st.fs, c);
+            if (q === undefined) put(st, c, {}); else if (!isDir(q)) { err.push("mkdir: cannot create directory ‘" + n + "’: Not a directory"); return; }
+          }
+        } else if (node(st.fs, p) !== undefined) err.push("mkdir: cannot create directory ‘" + n + "’: File exists");
+        else if (!isDir(node(st.fs, up(p)))) err.push("mkdir: cannot create directory ‘" + n + "’" + NOFILE);
+        else put(st, p, {});
+      });
+      return { out: "", err: err };
+    },
+    touch: function (st, a) {
+      var err = [];
+      flags(a).names.forEach(function (n) {
+        var p = resolve(st.cwd, n);
+        if (!isDir(node(st.fs, up(p)))) err.push("touch: cannot touch '" + n + "'" + NOFILE);
+        else if (!mine(p)) err.push("touch: cannot touch '" + n + "': Permission denied");
+        else if (node(st.fs, p) === undefined) put(st, p, "");
+      });
+      return { out: "", err: err };
+    },
+    rm: function (st, a) {
+      var o = flags(a), err = [];
+      if (!o.names.length) err.push("rm: missing operand");
+      o.names.forEach(function (n) {
+        var p = resolve(st.cwd, n), t = node(st.fs, p);
+        if (t === undefined) { if (!o.f) err.push("rm: cannot remove '" + n + "'" + NOFILE); }
+        else if (isDir(t) && !o.r && !o.R) err.push("rm: cannot remove '" + n + "': Is a directory");
+        else if (!mine(p)) err.push("rm: cannot remove '" + n + "': Permission denied");
+        else if (st.cwd === p || st.cwd.indexOf(p + "/") === 0) err.push("You are inside this directory. Leave it first with: cd ..");
+        else delete node(st.fs, up(p))[base(p)];
+      });
+      return { out: "", err: err };
+    },
+    rmdir: function (st, a) {
+      var err = [];
+      flags(a).names.forEach(function (n) {
+        var p = resolve(st.cwd, n), t = node(st.fs, p);
+        if (t === undefined) err.push("rmdir: failed to remove '" + n + "'" + NOFILE);
+        else if (!isDir(t)) err.push("rmdir: failed to remove '" + n + "': Not a directory");
+        else if (Object.keys(t).length) err.push("rmdir: failed to remove '" + n + "': Directory not empty");
+        else if (!mine(p) || st.cwd === p) err.push("rmdir: failed to remove '" + n + "': Permission denied");
+        else delete node(st.fs, up(p))[base(p)];
+      });
+      return { out: "", err: err };
+    }
+  };
+  function ends(cmd, st, args, stdin) {
+    args = args.map(function (x) { return /^-\d+$/.test(x) ? "-n" + x.slice(1) : x; });
+    var o = flags(args, "n"), v = o.n === undefined ? "10" : o.n;
+    if (!/^\+?\d+$/.test(v)) throw cmd + " -n needs a number, for example: " + cmd + " -n 3";
+    var r = read(st, cmd, o.names, stdin), n = +v;
+    var out = r.files.map(function (f) {
+      var l = lines(f.text);
+      l = cmd === "head" ? l.slice(0, n) : v[0] === "+" ? l.slice(Math.max(0, n - 1)) : n ? l.slice(-n) : [];
+      return (o.names.length > 1 ? "==> " + f.name + " <==\n" : "") + text(l);
+    });
+    return { out: out.join(o.names.length > 1 ? "\n" : ""), err: r.err };
+  }
+  function run(st, line) {
+    var res = { out: "", err: [] };
+    try {
+      var stages = [[]], target = null, mode = "", tk = tokenize(line);
+      for (var i = 0; i < tk.length; i++) {
+        if (tk[i].op === "|") stages.push([]);
+        else if (tk[i].op) { mode = tk[i].op; target = tk[++i]; if (!target || target.op) throw "Write a file name after " + mode; }
+        else stages[stages.length - 1].push(tk[i]);
+      }
+      if (!tk.length) return res;
+      if (stages.some(function (s) { return !s.length; })) throw "A command is missing next to | or >";
+      if (target) {
+        var p = resolve(st.cwd, target.v), old = node(st.fs, p);
+        if (!isDir(node(st.fs, up(p)))) throw "bash: " + target.v + NOFILE;
+        if (isDir(old)) throw "bash: " + target.v + ": Is a directory";
+        if (!mine(p)) throw "bash: " + target.v + ": Permission denied";
+        if (mode === ">" || old === undefined) put(st, p, "");
+      }
+      var data = null;
+      stages.forEach(function (s, k) {
+        var w = [];
+        s.forEach(function (t) { w = w.concat(expand(st, t)); });
+        var name = w.shift(), piped = k < stages.length - 1 || !!target;
+        if (!has(CMD, name)) {
+          res.err.push(/^(awk|sed|man|less|nano|vim|vi|find|tar|du|df|chmod|sudo|python|python3|for)$/.test(name)
+            ? name + " is a real command, but not part of this small practice terminal. Try it in the lab."
+            : "bash: " + name + ": command not found");
+          data = ""; return;
+        }
+        var r = CMD[name](st, w, data, piped);
+        if (typeof r === "string") r = { out: r, err: [] };
+        data = r.out; res.err = res.err.concat(r.err);
+      });
+      if (target) put(st, p, node(st.fs, p) + data); else res.out = data;
+    } catch (e) {
+      if (typeof e !== "string") throw e;
+      res.err.push(e);
+    }
+    return res;
   }
 
-  var LAB = HOME + "/linux-lab";
-  var TASKS = [
-    ["Print where you are.", function (l) { return /^pwd$/.test(l); }],
-    ["List what is in this directory.", function (l, b, a, o) { return /^ls\b/.test(l) && o.indexOf("linux-lab") >= 0; }],
-    ["Go into <code>linux-lab</code> and list its contents.", function (l, b, a, o) { return a === LAB && /^ls\b/.test(l) && o.indexOf("results") >= 0; }],
-    ["Read the file <code>README.txt</code>.", function (l, b, a, o) { return /^cat\b/.test(l) && o.indexOf("Practice files") >= 0; }],
-    ["Go into <code>results</code>.", function (l, b, a) { return a === LAB + "/results"; }],
-    ["From there, go to <code>data</code> with one command. Use <code>..</code>", function (l, b, a) { return b === LAB + "/results" && a === LAB + "/data" && l.indexOf("..") >= 0; }],
-    ["Go back home.", function (l, b, a) { return a === HOME && b !== HOME; }]
-  ];
+  /* ---------- tasks. x: line, before, cwd, out, get(path below linux-lab) ---------- */
+  function logs(d) { return isDir(d) ? Object.keys(d).filter(function (k) { return /\.log$/.test(k); }).length : -1; }
+  var SETS = {
+    move: { start: HOME, help: "pwd  ls  ls -l  ls -a  cd  cat  whoami  echo", tasks: [
+      ["Print where you are.", function (x) { return x.line === "pwd"; }],
+      ["List what is in this directory.", function (x) { return /^ls\b/.test(x.line) && /linux-lab/.test(x.out); }],
+      ["Go into <code>linux-lab</code> and list its contents.", function (x) { return x.cwd === LAB && /^ls\b/.test(x.line) && /results/.test(x.out); }],
+      ["Read the file <code>README.txt</code>.", function (x) { return /^cat\b/.test(x.line) && /Practice files/.test(x.out); }],
+      ["Go into <code>results</code>.", function (x) { return x.cwd === LAB + "/results"; }],
+      ["From there, go to <code>data</code> with one command. Use <code>..</code>", function (x) { return x.before === LAB + "/results" && x.cwd === LAB + "/data" && /\.\./.test(x.line); }],
+      ["Go back home.", function (x) { return x.cwd === HOME && x.before !== HOME; }]
+    ] },
+    files: { start: LAB, help: "ls  cd  pwd  cat  head  tail  mkdir  cp  mv  rm  rmdir  touch", tasks: [
+      ["Show the last 2 lines of <code>results/si_5.40.log</code>.", function (x) { return /^tail\b/.test(x.line) && /^Total energy = -43\.35900 eV\nStatus: CONVERGED\n$/.test(x.out); }],
+      ["Make a directory called <code>project</code>.", function (x) { return isDir(x.get("project")); }],
+      ["Copy <code>structures/Si.xyz</code> into <code>project</code>.", function (x) { return !!x.get("project/Si.xyz") && !!x.get("structures/Si.xyz"); }],
+      ["Rename the copy to <code>silicon.xyz</code>.", function (x) { return !!x.get("project/silicon.xyz") && x.get("project/Si.xyz") === undefined; }],
+      ["Copy all <code>.log</code> files from <code>results</code> into <code>project</code> with one command.", function (x) { return logs(x.get("project")) === 7 && logs(x.get("results")) === 7; }],
+      ["Use <code>ls</code> to check which files in <code>project</code> match <code>si_5.5*.log</code>.", function (x) { return /^ls\b.*\*/.test(x.line) && /si_5\.50\.log\s+\S*si_5\.55\.log\n$/.test(x.out) && !/5\.4/.test(x.out); }],
+      ["Now delete exactly those files.", function (x) { return logs(x.get("project")) === 5 && x.get("project/si_5.50.log") === undefined && x.get("project/si_5.55.log") === undefined; }],
+      ["Delete the whole <code>project</code> directory.", function (x) { return x.get("project") === undefined && !!x.get("results"); }]
+    ] },
+    text: { start: LAB, help: "grep  sort  uniq  cut  head  tail  wc  cat  ls  cd  and  |  >  >>", tasks: [
+      ["Find the lines with <code>wurtzite</code> in <code>data/materials.csv</code>.", function (x) { return /^grep\b/.test(x.line) && lines(x.out).length === 4 && /GaN/.test(x.out) && /CdS/.test(x.out); }],
+      ["Count how many materials are <code>zincblende</code>.", function (x) { return /zincblende/.test(x.line) && x.out.trim() === "4"; }],
+      ["Show the <code>Status</code> line of every log file in <code>results</code>.", function (x) { return lines(x.out).length === 7 && lines(x.out).every(function (l) { return /Status/.test(l); }); }],
+      ["Print only the name of the file that did <code>NOT</code> converge.", function (x) { return /^(results\/)?si_5\.60\.log\n$/.test(x.out) && /^grep\b/.test(x.line); }],
+      ["Sort the table by band gap (column 2, as numbers).", function (x) { return /^sort\b/.test(x.line) && /\nMgO,.*\nNaCl,.*\n$/.test(x.out); }],
+      ["Use a pipe to print only the wurtzite material with the smallest band gap.", function (x) { return /\|/.test(x.line) && x.out === "CdS,2.42,4.82,wurtzite\n"; }],
+      ["Run it again, but save the result in <code>answer.txt</code>.", function (x) { return x.get("answer.txt") === "CdS,2.42,4.82,wurtzite\n"; }]
+    ] }
+  };
 
+  /* ---------- screen ---------- */
   function complete(st, value) {
-    var m = value.match(/^(.*\s)?(\S*)$/), word = m[2];
+    var m = value.match(/^(.*[\s|>])?([^\s|>]*)$/), word = m[2];
     if (!m[1]) return value;
     var cut = word.lastIndexOf("/") + 1, dir = word.slice(0, cut), start = word.slice(cut);
-    var n = node(resolve(st.cwd, dir || "."));
+    var n = node(st.fs, resolve(st.cwd, dir || "."));
     if (!isDir(n)) return value;
     var hits = Object.keys(n).filter(function (k) { return k.indexOf(start) === 0 && (start || k[0] !== "."); });
     if (!hits.length) return value;
     var common = hits.reduce(function (x, y) { while (y.indexOf(x) !== 0) x = x.slice(0, -1); return x; });
-    return m[1] + dir + common + (hits.length === 1 && isDir(n[common]) ? "/" : "");
+    return m[1] + dir + common + (hits.length === 1 ? (isDir(n[common]) ? "/" : " ") : "");
   }
-
   function build(root) {
-    var st = { cwd: HOME, old: HOME }, hist = [], pos = 0, done = 0;
+    if (root.dataset.ready) return;
+    root.dataset.ready = "1";
+    var set = SETS[root.dataset.set || "move"], st, hist = [], pos = 0, done = 0;
     root.innerHTML = '<ol class="pt-tasks"></ol><div class="pt-screen"><div class="pt-out" aria-live="polite"></div>' +
       '<label class="pt-line"><span class="pt-prompt"></span><input type="text" aria-label="Type a command" ' +
       'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label></div>';
     var ol = root.querySelector("ol"), out = root.querySelector(".pt-out"), inp = root.querySelector("input"),
         pr = root.querySelector(".pt-prompt"), scr = root.querySelector(".pt-screen");
-    TASKS.forEach(function (t) { var li = document.createElement("li"); li.innerHTML = t[0]; ol.appendChild(li); });
+    set.tasks.forEach(function (t) { var li = document.createElement("li"); li.innerHTML = t[0]; ol.appendChild(li); });
+    function fresh() { st = { fs: copy(FILES), cwd: set.start, old: set.start, set: set }; done = 0; }
     function prompt() { return "student@laptop:" + short(st.cwd) + "$ "; }
-    function print(text, cls) {
-      var e = document.createElement("div"); e.textContent = text; if (cls) e.className = cls; out.appendChild(e);
-    }
+    function print(s, cls) { var e = document.createElement("div"); e.textContent = s; if (cls) e.className = cls; out.appendChild(e); }
     function mark() { for (var i = 0; i < ol.children.length; i++) ol.children[i].className = i < done ? "pt-done" : i === done ? "pt-now" : ""; }
-    pr.textContent = prompt(); mark();
-    print("Type a command and press Enter. Type help to see what works here.", "pt-hint");
+    function hello() { print("Type a command and press Enter. Type help to see what works here.", "pt-hint"); }
+    fresh(); pr.textContent = prompt(); mark(); hello();
     scr.addEventListener("click", function () { if (!String(window.getSelection())) inp.focus({ preventScroll: true }); });
     inp.addEventListener("keydown", function (ev) {
+      ev.stopPropagation();
       if (ev.isComposing) return;
       if (ev.key === "Enter") {
+        ev.preventDefault();
         var line = inp.value.trim(), before = st.cwd;
-        print(prompt() + inp.value);
-        var o = run(st, line);
-        if (st.clear) { out.textContent = ""; st.clear = false; } else if (o) print(o, "pt-ans");
-        if (line) hist.push(line); pos = hist.length;
-        if (done < TASKS.length && TASKS[done][1](line, before, st.cwd, o)) {
-          done++; mark();
-          if (done === TASKS.length) print("All tasks done. You can now move around a Linux system.", "pt-ok");
+        inp.value = "";
+        if (line === "reset") { out.textContent = ""; fresh(); hello(); }
+        else {
+          print(prompt() + line);
+          var r = run(st, line);
+          if (st.clear) { out.textContent = ""; st.clear = false; }
+          if (r.err.length) print(r.err.join("\n"), "pt-err");
+          if (r.out) print(r.out.replace(/\n$/, ""), "pt-ans");
+          var x = { line: line, before: before, cwd: st.cwd, out: r.out, get: function (p) { return node(st.fs, LAB + "/" + p); } };
+          if (line && done < set.tasks.length && set.tasks[done][1](x)) {
+            done++;
+            if (done === set.tasks.length) print("All tasks done. Well done!", "pt-ok");
+          }
         }
-        inp.value = ""; pr.textContent = prompt(); scr.scrollTop = scr.scrollHeight; ev.preventDefault();
+        if (line) hist.push(line);
+        pos = hist.length; mark(); pr.textContent = prompt(); scr.scrollTop = scr.scrollHeight;
       } else if (ev.key === "ArrowUp" || ev.key === "ArrowDown") {
+        ev.preventDefault();
         pos = Math.max(0, Math.min(hist.length, pos + (ev.key === "ArrowUp" ? -1 : 1)));
-        inp.value = hist[pos] || ""; ev.preventDefault();
+        inp.value = hist[pos] || "";
       } else if (ev.key === "Tab" && !ev.shiftKey && inp.value) {
-        inp.value = complete(st, inp.value); ev.preventDefault();
+        ev.preventDefault(); inp.value = complete(st, inp.value);
       }
-      ev.stopPropagation();
     });
   }
-  function init() { document.querySelectorAll(".practice-terminal").forEach(build); }
+
+  /* ---------- permission calculator ---------- */
+  function calc(root) {
+    if (root.dataset.ready) return;
+    root.dataset.ready = "1";
+    var who = ["Owner", "Group", "Others"], what = [["r", "read", 4], ["w", "write", 2], ["x", "execute", 1]], on = [6, 4, 4];
+    var h = '<table><thead><tr><th></th>' + what.map(function (w) { return "<th>" + w[1] + " (" + w[2] + ")</th>"; }).join("") + "</tr></thead><tbody>";
+    who.forEach(function (n, i) {
+      h += "<tr><th>" + n + "</th>" + what.map(function (w) {
+        return '<td><input type="checkbox" data-i="' + i + '" data-v="' + w[2] + '" aria-label="' + n + " " + w[1] + '"' + (on[i] & w[2] ? " checked" : "") + "></td>";
+      }).join("") + "</tr>";
+    });
+    root.innerHTML = h + '</tbody></table><p class="pc-out" aria-live="polite"></p>';
+    function show() {
+      var s = [0, 0, 0];
+      root.querySelectorAll("input").forEach(function (c) { if (c.checked) s[c.dataset.i] += +c.dataset.v; });
+      var l = s.map(function (v) { return what.map(function (w) { return v & w[2] ? w[0] : "-"; }).join(""); }).join("");
+      root.querySelector(".pc-out").innerHTML = "<code>-" + l + "</code> &nbsp; <code>chmod " + s.join("") + " file</code>";
+    }
+    root.addEventListener("change", show); show();
+  }
+  function init() {
+    document.querySelectorAll(".practice-terminal").forEach(build);
+    document.querySelectorAll(".permission-calculator").forEach(calc);
+  }
+  if (typeof document === "undefined") { module.exports = { run: run, FILES: FILES, HOME: HOME, copy: copy, SETS: SETS }; return; }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

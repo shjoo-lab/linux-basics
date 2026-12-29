@@ -2,85 +2,89 @@
 
 ```{admonition} In this chapter
 :class: tip
-How to log in to a remote Linux server with SSH, how to copy files to and from it, how a computing cluster is organised, and how to run calculations through the PBS job scheduler.
+Use a powerful computer that is somewhere else: log in, send files, and run calculations.
 ```
 
-## Logging in with SSH
+## The big picture
 
-SSH (Secure Shell) opens an encrypted connection to another computer and gives you a shell there. You need three things: the address of the server, a user name and a password or key.
+```{figure} figures/n7_cluster.png
+:width: 90%
+
+You connect to the login node and hand in a job. The scheduler decides where and when it runs.
+```
+
+| Part | What it is for |
+|---|---|
+| Login node | Editing files and submitting jobs. Everybody shares it |
+| Scheduler | Puts jobs in a queue and starts them. Ours is called PBS |
+| Compute node | Does the calculation |
+
+```{admonition} Never calculate on the login node
+:class: warning
+It slows down everybody who is logged in. Submit a job instead.
+```
+
+## Log in with SSH
 
 ```bash
 ssh username@server.example.ac.kr
 ```
 
-The address here is only an example; use the one you were given. Some servers listen on a special port, which is set with `-p`, and many can be reached only from the campus network or through a VPN.
+| Part | Meaning |
+|---|---|
+| `username` | Your account on the server |
+| `server.example.ac.kr` | Its address (this one is only an example) |
+| `-p 2222` | Add this if the server uses a special port |
 
-At the first connection SSH shows the server's fingerprint and asks whether you trust it. Compare it with the one from your administrator if you can, and answer `yes`. If a warning appears later that the host key has changed, do not ignore it. The server may have been reinstalled, but somebody could also be imitating it. Ask the administrator.
+Nothing appears while you type your password. That is normal. Type `exit` to leave.
 
-After login the prompt shows the name of the server. Look at it before you type: with several windows open, it is easy to run a command on the wrong machine. `exit` closes the connection.
+:::{dropdown} It asks about a "fingerprint". What should I do?
+At the first connection, SSH shows the fingerprint of the server so that you can check it is the right one. Compare it with the one from your administrator, if you have it, and type `yes`.
 
-## SSH keys
+If a warning says later that the host key has **changed**, stop and ask the administrator. The server may have been reinstalled, but somebody could also be imitating it.
+:::
 
-Keys are safer and more convenient than passwords. A key pair has two parts. The private key stays on your computer and must never be shared. The public key, whose name ends in `.pub`, is copied to the server. The server uses it to check that you hold the private key, without the key itself ever being sent.
+## Log in with a key
 
-```bash
-ssh-keygen -t ed25519
-ssh-copy-id username@server.example.ac.kr
+A key is safer than a password and saves typing.
+
+```{figure} figures/n7_keys.png
+:width: 85%
+
+A key pair has two halves. Only the public half goes to the server.
 ```
 
-Protect the private key with a passphrase when `ssh-keygen` asks for one. SSH refuses to use a private key that other users can read, so its permissions must be `600`.
+| Step | On your own computer |
+|---|---|
+| 1. Make a key pair | `ssh-keygen -t ed25519` |
+| 2. Copy the public half | `ssh-copy-id username@server.example.ac.kr` |
 
-Connection details can be saved in the file `~/.ssh/config` on your own computer:
+Choose a passphrase when you are asked. It protects the key if your laptop is lost.
+
+You can also give the server a short name in the file `~/.ssh/config`. After that, `ssh mylab` is enough.
 
 ```text
 Host mylab
     HostName server.example.ac.kr
     User username
-    Port 22
 ```
 
-After this, `ssh mylab` is enough, and `scp` and `rsync` understand the same short name.
+## Send and fetch files
 
-## Transferring files
+Run these on **your own computer**. The colon `:` marks the side that is on the server.
 
-Run these commands on your own computer, not on the server. The remote side is written as `user@host:path`, and a path without a leading `/` starts from your home directory there.
+| Task | Command |
+|---|---|
+| Send a file | `scp input.txt mylab:project/` |
+| Fetch a file | `scp mylab:project/output.log .` |
+| Send a directory | `scp -r structures mylab:project/` |
+| Fetch only what is new | `rsync -av mylab:project/results/ results/` |
 
-`scp` works like `cp`:
+Add `-n` to `rsync` to see what it would do without doing it.
 
-```bash
-scp input.txt mylab:project/
-scp mylab:project/output.log .
-scp -r structures mylab:project/
-```
+## Write a job script
 
-The first line sends a file, the second fetches one into the current directory, and the third sends a directory.
-
-`rsync` copies only what has changed and can continue after an interruption, which makes it the better choice for large or repeated transfers. The option `-a` keeps dates and permissions, `-v` lists the files, and `-n` performs a dry run that shows what would happen.
-
-```bash
-rsync -av mylab:project/results/ results/
-```
-
-A slash at the end of the source matters. `results/` means the contents of the directory, and `results` means the directory itself.
-
-## What a cluster looks like
-
-A cluster is a group of computers, called nodes, joined by a fast network. You log in to the login node, which is shared by everyone and meant for light work: editing files, preparing input and submitting jobs. The calculations run on compute nodes. A program called the scheduler decides when and where each one starts.
-
-```{figure} figures/n7_cluster.png
-:width: 90%
-
-The path of a calculation. You connect to the login node, submit a job to the scheduler, and it runs on a compute node when resources are free.
-```
-
-```{admonition} Do not calculate on the login node
-:class: warning
-A heavy calculation on the login node slows down everybody who is logged in. Always submit it as a job. If you are not sure whether something is too heavy, ask first.
-```
-
-## Writing a PBS job script
-
-PBS (Portable Batch System) is one of the common schedulers. Slurm is another; the ideas are the same, but the commands have different names. A PBS job is a shell script with extra lines that start with `#PBS`. Bash sees them as comments, and PBS reads them as requests.
+A job script is a shell script with a few extra lines that tell PBS what you need.
 
 ```bash
 #!/bin/bash
@@ -90,64 +94,78 @@ PBS (Portable Batch System) is one of the common schedulers. Slurm is another; t
 #PBS -j oe
 
 cd "$PBS_O_WORKDIR"
-echo "Running on $(hostname)"
 ./my_program > output.log
 ```
 
-| Line | Meaning |
+| Line | Tells PBS |
 |---|---|
-| `-N si_test` | name of the job |
-| `-l select=1:ncpus=4:mem=8gb` | one block of resources with 4 cores and 8 GB of memory |
-| `-l walltime=01:00:00` | maximum run time, here one hour |
-| `-j oe` | put output and errors in one file |
-| `-q name` | queue to use, if your cluster has several |
+| `-N si_test` | The name of the job |
+| `select=1:ncpus=4:mem=8gb` | I need 4 cores and 8 GB of memory |
+| `walltime=01:00:00` | It takes at most one hour |
+| `-j oe` | Put output and errors in one file |
+| `cd "$PBS_O_WORKDIR"` | Go to the directory where I submitted the job |
 
-A job starts in your home directory, not where you submitted it. The variable `PBS_O_WORKDIR` holds the directory of submission, so the `cd` line belongs in nearly every job script.
+Forgetting the `cd` line is a classic mistake. The job then starts in your home directory and does not find its files.
 
-If your calculation uses Python, activate the environment inside the job script. A job does not inherit the environment that is active in your terminal. With the installation from Chapter 6, add these lines before the program starts:
+:::{dropdown} How much should I ask for?
+Run a short test first. If it takes 40 minutes and 5 GB, ask for one hour and 8 GB.
+
+Too little: the scheduler may stop your job before it is finished. Far too much: you wait longer, and others cannot use what you blocked.
+:::
+
+:::{dropdown} My program needs a conda environment
+Activate it in the job script, before the program starts:
 
 ```bash
 source ~/miniforge3/etc/profile.d/conda.sh
 conda activate materials
 ```
+:::
 
-The `select` form is used by OpenPBS and PBS Professional. Older Torque systems write `-l nodes=1:ppn=4` instead. Queue names and limits differ everywhere, so start from an example that is known to work on your cluster.
+:::{dropdown} My cluster does not accept these lines
+Clusters differ. `select=` is used by OpenPBS and PBS Professional. Older Torque systems write `-l nodes=1:ppn=4`, and some clusters also need a queue name with `-q`. Slurm is a different scheduler with its own commands. Ask for an example script that works on your cluster.
+:::
 
-```{admonition} Worked example: how much to request
-:class: note
-A test shows that your calculation takes about 40 minutes on 4 cores and uses 5 GB of memory. A sensible request is 4 cores, 8 GB and one hour. If you ask for too little, the scheduler may stop the job before it is finished. If you ask for far too much, it waits longer in the queue and blocks resources that others could use.
-```
+## Run it
 
-## Submitting and watching jobs
+| Step | Command |
+|---|---|
+| Submit | `qsub job.sh` |
+| How is it doing? | `qstat -u $USER` |
+| Watch the output | `tail -f output.log` (Ctrl + C to stop watching) |
+| Cancel | `qdel` and the job ID |
 
-`qsub job.sh` submits the script and prints a job ID. `qstat -u $USER` lists your jobs. The column S shows the state: `Q` is waiting in the queue, `R` is running, `H` is held, and `E` means that the job is ending. `qdel` with the job ID removes a job.
+`qstat` shows one letter for the state:
 
-With `-j oe`, messages from the job are collected in a file such as `si_test.o1234`, where the number comes from the job ID. If a job ends at once, read this file first. `tail -f output.log` follows the output while the program runs; Ctrl + C stops following without affecting the job.
+| `Q` | `R` | `H` | `E` |
+|---|---|---|---|
+| waiting | running | held | ending |
 
-```{admonition} Key idea
-:class: important
-Test small, then scale up. Submit one short job, check that the output is right, and only then submit the full set.
-```
+If a job ends at once, read the file whose name ends in `.o` and the job number, for example `si_test.o1234`. The error message is usually there.
 
-## Sharing a server
+## Be a good neighbour
 
-A few rules make life easier for everyone. Do not share your account or your private key. Request only what you need. Check the size of your files with `du -sh` and remove what you no longer need. Copy important results to a second place, because a server disk is not a backup. Finally, when you ask for help, send the job ID, the job script and the exact error message.
+- Test small first, then submit the big set.
+- Ask only for what you need.
+- Delete files you no longer need, and copy important results somewhere else. The server is not a backup.
+- When you ask for help, send the job ID, the script and the exact error message.
 
-## Key terms
+## Quick check
 
-SSH, host key, fingerprint, public and private key, passphrase, `scp`, `rsync`, cluster, login node, compute node, scheduler, PBS, job script, walltime, queue.
+:::{dropdown} 1. Which key goes to the server?
+The public one, `id_ed25519.pub`. The private key never leaves your computer.
+:::
 
-## Check your understanding
+:::{dropdown} 2. You want to download a result. Where do you run `scp`?
+On your own computer, not on the server.
+:::
 
-1. Which of the two keys is copied to the server, and which must stay private?
-2. On which computer do you run `scp` to download a result?
-3. What is the difference between `rsync -a results mylab:backup/` and `rsync -a results/ mylab:backup/`?
-4. Why should calculations not run on the login node?
-5. A job ends after a few seconds and reports `No such file or directory` for an input file that exists. Which line may be missing?
-6. What happens to a job that reaches its walltime?
+:::{dropdown} 3. A job stops at once: "No such file or directory". The file exists. What is missing?
+Probably `cd "$PBS_O_WORKDIR"`.
+:::
 
-## Further reading
+:::{dropdown} 4. What happens when a job reaches its walltime?
+The scheduler stops it, finished or not.
+:::
 
-- HPC Carpentry, [Introduction to High-Performance Computing](https://hpc-carpentry.github.io/hpc-intro/).
-- [OpenPBS](https://openpbs.org), project website.
-- [OpenSSH manual pages](https://www.openssh.com/manual.html).
+Next: [Lab 7](../labs/Lab7.md), submit your first job.
