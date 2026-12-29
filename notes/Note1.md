@@ -120,15 +120,76 @@ Two rules cause most beginner's errors:
 | Put spaces between the parts | `ls -l` | `ls-l` |
 | Upper and lower case are different | `ls` | `LS` |
 
-## Where am I? The directory tree
+## Your place on the computer
 
-Folders are called directories in Linux. They all hang on one tree that starts at `/`, the root.
+You are often not alone on a Linux computer. Each person has an account, and the system keeps their files apart.
+
+```{figure} figures/n1_users.png
+:width: 90%
+
+Windows can have several accounts too. On a server this is the normal case.
+```
+
+So where are your files? Compare with Windows, where you probably keep things on the Desktop:
+
+```{figure} figures/n1_home.png
+:width: 100%
+
+Each user has a separate folder. The dark path leads to yours.
+```
+
+| | Windows | Linux |
+|---|---|---|
+| Everything starts at | `C:\` | `/` (the root directory) |
+| All users are in | `C:\Users` | `/home` |
+| Your own folder | `C:\Users\student` | `/home/student`, in short `~` |
+| Where you start | Your Desktop | Your home directory `~` |
+| Names are separated by | `\` | `/` |
+
+```{admonition} Remember only this
+:class: important
+`~` is your place. When you are lost, type `cd` and you are home again, just as you would go back to the Desktop.
+```
+
+On a Mac, the user folders are in `/Users` instead of `/home`.
+
+## The directory tree
+
+In Linux, folders are called directories. All of them hang on one tree that starts at `/`. There is no `C:` or `D:`; even a USB stick is just another branch.
 
 ```{figure} figures/n1_tree.png
-:width: 75%
+:width: 80%
 
-The dark boxes show the way to the practice folder. On a Mac, `home` is called `Users`.
+The dark boxes show the way to the practice folder.
 ```
+
+```{admonition} Two things are called root
+:class: note
+The root **directory** `/` is the top of the tree. The root **user** is the administrator.
+```
+
+You will work almost only in `home`. The others belong to the system:
+
+| Directory | What is in it |
+|---|---|
+| `/home` | The personal directories of all users |
+| `/etc` | Settings of the system |
+| `/usr` | Installed programs |
+| `/var` | Data that changes all the time, such as logs |
+| `/tmp` | Temporary files. They may be deleted without warning |
+
+:::{dropdown} "Everything is a file". What does that mean?
+Linux treats nearly everything as a file, even a disk or a keyboard. The first letter in `ls -l` tells you the type:
+
+| Letter | Type |
+|---|---|
+| `-` | An ordinary file: text, data or a program |
+| `d` | A directory |
+| `l` | A symbolic link, like a shortcut in Windows |
+| `b`, `c` | A device, such as a disk. You will find these in `/dev` |
+:::
+
+## Move around
 
 Three commands are enough to move around:
 
@@ -241,7 +302,11 @@ An option. It asks for details. `results` is the argument.
 The directory is called `results`. Upper and lower case are different.
 :::
 
-:::{dropdown} 6. Why is `my results.txt` a bad file name?
+:::{dropdown} 6. Your user name is `mina`. What does `~` mean for you?
+`/home/mina`. For every user, `~` means their own home directory.
+:::
+
+:::{dropdown} 7. Why is `my results.txt` a bad file name?
 The space splits it into two arguments, `my` and `results.txt`. Use `my_results.txt`.
 :::
 
