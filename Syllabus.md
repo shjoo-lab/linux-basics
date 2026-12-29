@@ -1,6 +1,6 @@
 # Syllabus
 
-Seven lectures, each paired with a hands-on lab. The labs can be done on Windows (WSL2), Mac, Linux or a remote server.
+Seven lectures, each paired with a hands-on lab. The labs can be done on Windows (WSL2), Mac or Linux.
 
 ## Schedule
 

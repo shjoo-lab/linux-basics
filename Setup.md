@@ -1,15 +1,12 @@
 # Setup
 
-You need a terminal with a Unix-style shell. Choose the section that fits you, then download the practice files at the end of this page.
+You need a terminal with a Unix-style shell. Follow the section for your operating system, then download the practice files at the end of this page.
 
-| You have | What to do |
+| Operating system | What to do |
 |---|---|
-| A Windows computer | Install [Ubuntu on WSL2](#windows-ubuntu-on-wsl2) |
-| A Mac | Open the [Terminal](#mac-terminal); nothing to install |
-| A Linux computer | Open a terminal; nothing to install |
-| An account on a remote server | [Connect with SSH](#remote-server-ssh) from any computer |
-
-If you have a server account, you can do Labs 1 to 6 there and do not need WSL2. A Linux system on your own computer is still useful, because it works without a network connection and you cannot disturb anyone else.
+| Windows | Install [Ubuntu on WSL2](#windows-ubuntu-on-wsl2) |
+| Mac | Open the [Terminal](#mac-terminal); nothing to install |
+| Linux | Open a [terminal](#linux-terminal); nothing to install |
 
 ## Windows: Ubuntu on WSL2
 
@@ -55,46 +52,38 @@ bash
 
 macOS may print a message saying that the default shell is now zsh. You can ignore it. Commands that exist only on Linux are marked in the labs.
 
-## Remote server: SSH
+## Linux: Terminal
 
-A remote server is a computer somewhere else, such as the cluster of a research group, that you use through the network. Research servers nearly always run Linux, so you only need a way to connect.
+If your computer already runs Linux, you have everything you need. This applies to a desktop, a workstation and a server alike, and to any distribution, such as Ubuntu or Rocky Linux.
 
-You need the server address and a user name from your instructor or administrator. Many servers can be reached only from the campus network or through a VPN, so ask about this too.
+With a graphical desktop, open the application called **Terminal**. On Ubuntu, Ctrl + Alt + T also opens it. A server without a desktop shows a text login instead: type your user name and password, and you are in the shell.
 
-1. Open a terminal on your own computer. On Windows, open **PowerShell** from the Start menu; Windows 10 and 11 normally include the `ssh` program. On a Mac, open **Terminal**.
-2. Log in. Replace the user name and address with your own.
+Check which distribution you have and which shell you are using:
 
-   ```bash
-   ssh username@server.example.ac.kr
-   ```
-
-   If you were given a port number, add it with `-p`, for example `ssh -p 2222 username@server.example.ac.kr`.
-3. At the first connection, check the fingerprint if you were given one, and answer `yes`. Then type your password. Nothing appears while you type.
-4. The prompt now shows the name of the server. Every command you type runs there, not on your own computer.
-5. Type `exit` to log out.
-
-Lecture 7 explains how SSH works and how to log in with a key instead of a password.
-
-```{admonition} You are sharing this computer
-:class: warning
-The labs are light enough for a login node, but do not run real calculations there. You have no administrator rights, so commands that start with `sudo` will not work, and you do not need them for the labs. Keep all files in your home directory.
+```bash
+cat /etc/os-release
+echo $SHELL
 ```
 
-Some things differ from working on your own computer:
+The second command normally prints `/bin/bash`. If it prints something else, type `bash` at the start of each lab.
 
-- If `nano` is not installed, use `vi` instead. Lecture 2 explains the basic keys.
-- Windows and Mac programs cannot open files on the server directly. Copy a file to your own computer first, as shown in Lab 6.
-- If the server has no internet access, download the practice files on your own computer and send them with `scp`:
+The labs use `curl` and `nano`. If one of them is reported as `command not found`, install it. The command depends on the distribution.
 
-  ```bash
-  scp linux-lab.tar.gz username@server.example.ac.kr:
-  ```
+| Distribution | Command |
+|---|---|
+| Ubuntu, Debian | `sudo apt install curl nano` |
+| Rocky Linux, AlmaLinux, Fedora | `sudo dnf install curl nano` |
 
-  With a special port, use a capital `-P`, as in `scp -P 2222`.
+```{admonition} If other people use the same computer
+:class: warning
+On a shared machine you may not have administrator rights, and `sudo` will not work. Ask the administrator to install what is missing, or use `vi` instead of `nano`. Keep your files in your home directory.
+```
+
+If you use the Linux computer from another one over the network, connect with SSH first. [Lecture 7](notes/Note7.md) explains how.
 
 ## Practice files
 
-All labs use one small folder called `linux-lab`. Download it into your home directory and unpack it. If you work on a server, log in first and run the commands there.
+All labs use one small folder called `linux-lab`. Download it into your home directory and unpack it.
 
 ```bash
 cd ~
