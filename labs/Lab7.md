@@ -15,6 +15,8 @@ Ask your instructor for the server address, your user name and, if needed, the p
 
 Without a server account you can still do the first part of the section on job scripts, which runs on your own computer.
 
+If you did the earlier labs on the server, you already know how to log in and your practice files are already there. Start with the section on keys, and skip the step that sends `linux-lab` to the server.
+
 ## Logging in
 
 On your own computer:

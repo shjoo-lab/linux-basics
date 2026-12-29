@@ -19,6 +19,8 @@ conda --version
 
 If this prints a version number, conda is already installed. Do not install it a second time; go straight to the section "Creating an environment". If it prints `command not found`, continue here.
 
+On a server, ask first whether conda is already provided, for example through `module avail`, and whether you may install it in your home directory.
+
 ## Installing Miniforge
 
 Download the installer. The parts in `$( )` insert the name of your system, so the same command works on Linux and Mac.
@@ -166,7 +168,11 @@ Lowest calculated point: 5.45 Angstrom
 Minimum of the fit:      5.460 Angstrom
 ```
 
-Look at the plot. On WSL2 run `explorer.exe fit.png`, on a Mac `open fit.png`.
+Look at the plot. On WSL2 run `explorer.exe fit.png`, on a Mac `open fit.png`. If you work on a server, copy the plot first. Run this in a terminal on your own computer, then open the file there:
+
+```bash
+scp username@server.example.ac.kr:linux-lab/fit.png .
+```
 
 ```{figure} figures/fit.png
 :width: 65%

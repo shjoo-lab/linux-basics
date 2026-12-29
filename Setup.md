@@ -1,6 +1,15 @@
 # Setup
 
-You need a terminal with a Unix-style shell. Windows users install Ubuntu through WSL2. Mac users already have everything they need.
+You need a terminal with a Unix-style shell. Choose the section that fits you, then download the practice files at the end of this page.
+
+| You have | What to do |
+|---|---|
+| A Windows computer | Install [Ubuntu on WSL2](#windows-ubuntu-on-wsl2) |
+| A Mac | Open the [Terminal](#mac-terminal); nothing to install |
+| A computer that runs Linux | Open a terminal; nothing to install |
+| An account on a Linux server | [Log in to the server](#linux-server) from any computer |
+
+If you have a server account, you can do Labs 1 to 6 there and do not need WSL2. A Linux system on your own computer is still useful, because it works without a network connection and you cannot disturb anyone else.
 
 ## Windows: Ubuntu on WSL2
 
@@ -46,9 +55,44 @@ bash
 
 macOS may print a message saying that the default shell is now zsh. You can ignore it. Commands that exist only on Linux are marked in the labs.
 
+## Linux server
+
+You need the server address and a user name from your instructor or administrator. Many servers can be reached only from the campus network or through a VPN, so ask about this too.
+
+1. Open a terminal on your own computer. On Windows, open **PowerShell** from the Start menu; Windows 10 and 11 normally include the `ssh` program. On a Mac, open **Terminal**.
+2. Log in. Replace the user name and address with your own.
+
+   ```bash
+   ssh username@server.example.ac.kr
+   ```
+
+   If you were given a port number, add it with `-p`, for example `ssh -p 2222 username@server.example.ac.kr`.
+3. At the first connection, check the fingerprint if you were given one, and answer `yes`. Then type your password. Nothing appears while you type.
+4. The prompt now shows the name of the server. Every command you type runs there, not on your own computer.
+5. Type `exit` to log out.
+
+Lecture 7 explains how SSH works and how to log in with a key instead of a password.
+
+```{admonition} You are sharing this computer
+:class: warning
+The labs are light enough for a login node, but do not run real calculations there. You have no administrator rights, so commands that start with `sudo` will not work, and you do not need them for the labs. Keep all files in your home directory.
+```
+
+Some things differ from working on your own computer:
+
+- If `nano` is not installed, use `vi` instead. Lecture 2 explains the basic keys.
+- Windows and Mac programs cannot open files on the server directly. Copy a file to your own computer first, as shown in Lab 6.
+- If the server has no internet access, download the practice files on your own computer and send them with `scp`:
+
+  ```bash
+  scp linux-lab.tar.gz username@server.example.ac.kr:
+  ```
+
+  With a special port, use a capital `-P`, as in `scp -P 2222`.
+
 ## Practice files
 
-All labs use one small folder called `linux-lab`. Download it into your home directory and unpack it.
+All labs use one small folder called `linux-lab`. Download it into your home directory and unpack it. If you work on a server, log in first and run the commands there.
 
 ```bash
 cd ~

@@ -11,3 +11,7 @@ repository:
 
 html:
   use_repository_button: true
+
+sphinx:
+  config:
+    myst_heading_anchors: 2
