@@ -36,11 +36,12 @@
     function end() { if (cur !== null) t.push({ v: cur, glob: glob }); cur = null; glob = false; }
     for (i = 0; i < line.length; i++) {
       c = line[i];
-      if (q) { if (c === q) q = ""; else cur += c; }
+      if (q) { if (c === q) q = ""; else if (q === '"' && /^\$(USER|HOME)\b/.test(line.slice(i))) { cur += line[i + 1] === "U" ? "student" : HOME; i += 4; } else cur += c; }
       else if (c === "'" || c === '"') { q = c; if (cur === null) cur = ""; }
       else if (/\s/.test(c)) end();
       else if (c === "|") { end(); t.push({ op: "|" }); }
       else if (c === ">") { end(); if (line[i + 1] === ">") { i++; t.push({ op: ">>" }); } else t.push({ op: ">" }); }
+      else if (c === "$" && /^\$(USER|HOME)\b/.test(line.slice(i))) { cur = (cur || "") + (line[i + 1] === "U" ? "student" : HOME); i += 4; }
       else { if (cur === null) cur = ""; if (/[*?[]/.test(c)) glob = true; cur += c; }
     }
     if (q) throw "The closing quote " + q + " is missing.";
@@ -281,6 +282,56 @@
       return { out: "", err: err };
     }
   };
+  /* ---------- a very small imitation of PBS ---------- */
+  var GOOD = "#!/bin/bash\n#PBS -N lattice\n#PBS -l select=1:ncpus=1:mem=1gb\n#PBS -l walltime=00:05:00\n#PBS -j oe\n\ncd \"$PBS_O_WORKDIR\"\n" +
+    "echo \"Job started\"\nbash find_best.sh results > best.txt\necho \"Job finished\"\n";
+  var JOBFILES = {
+    "find_best.sh": "#!/bin/bash\n# Print the lattice parameter with the lowest energy\nawk '/Lattice parameter/ {a = $3} /Total energy/ {print a, $4}' $(grep -l \"Status: CONVERGED\" \"$1\"/*.log) | sort -k2,2n | head -n 1\n",
+    "job.sh": GOOD,
+    "broken.sh": GOOD.replace("lattice", "broken").replace('cd "$PBS_O_WORKDIR"\n', ""),
+    "long.sh": "#!/bin/bash\n#PBS -N long\n#PBS -l select=1:ncpus=4:mem=8gb\n#PBS -l walltime=10:00:00\n#PBS -j oe\n\ncd \"$PBS_O_WORKDIR\"\nsleep 36000\n"
+  };
+  function tick(st) {
+    if (!st.jobs) return;
+    var now = Date.now();
+    st.jobs = st.jobs.filter(function (j) {
+      j.state = now - j.t < 4000 ? "Q" : "R";
+      if (now - j.t < j.end) return true;
+      var d = node(st.fs, j.dir), ok = /cd "\$PBS_O_WORKDIR"/.test(j.text);
+      if (isDir(d)) {
+        if (/find_best/.test(j.text)) {
+          d[j.name + ".o" + j.id] = "Job started\n" + (ok ? "" : "bash: find_best.sh: No such file or directory\n") + "Job finished\n";
+          if (ok) d["best.txt"] = "5.45 -43.36971\n";
+        } else d[j.name + ".o" + j.id] = "";
+      }
+      return false;
+    });
+  }
+  CMD.qsub = function (st, a) {
+    if (!st.jobs) throw "qsub works only in Lecture 9.";
+    var f = a[a.length - 1], t = f && node(st.fs, resolve(st.cwd, f));
+    if (typeof t !== "string") return { out: "", err: ["qsub: script file " + (f || "") + NOFILE] };
+    if (!/find_best|sleep/.test(t)) throw "This practice cluster runs only job.sh, broken.sh and long.sh.";
+    var id = st.next++;
+    st.jobs.push({ id: id, name: (/#PBS -N (\S+)/.exec(t) || [0, base(f)])[1], text: t, dir: st.cwd, t: Date.now(), end: /sleep/.test(t) ? 1e12 : 10000, state: "Q" });
+    return id + ".server\n";
+  };
+  CMD.qstat = function (st) {
+    if (!st.jobs) throw "qstat works only in Lecture 9.";
+    if (!st.jobs.length) return "";
+    return "Job ID       Name      User      S\n-----------  --------  --------  -\n" + st.jobs.map(function (j) {
+      return (j.id + ".server").padEnd(13) + j.name.padEnd(10) + "student   " + j.state + "\n";
+    }).join("");
+  };
+  CMD.qdel = function (st, a) {
+    if (!st.jobs) throw "qdel works only in Lecture 9.";
+    if (!a.length) return { out: "", err: ["Give qdel the number of a job. qstat shows it."] };
+    var id = parseInt(a[0], 10), n = st.jobs.length;
+    st.jobs = st.jobs.filter(function (j) { return j.id !== id; });
+    if (st.jobs.length === n) return { out: "", err: ["qdel: Unknown Job Id " + a[0]] };
+    st.deleted = true;
+    return "";
+  };
   function ends(cmd, st, args, stdin) {
     args = args.map(function (x) { return /^-\d+$/.test(x) ? "-n" + x.slice(1) : x; });
     var o = flags(args, "n"), v = o.n === undefined ? "10" : o.n;
@@ -295,6 +346,7 @@
   }
   function run(st, line) {
     var res = { out: "", err: [] };
+    tick(st);
     try {
       var stages = [[]], target = null, mode = "", tk = tokenize(line);
       for (var i = 0; i < tk.length; i++) {
@@ -377,6 +429,15 @@
       ["Sort the table by band gap (column 2, as numbers).", function (x) { return /^sort\b/.test(x.line) && /\nMgO,.*\nNaCl,.*\n$/.test(x.out); }],
       ["Use a pipe to print only the wurtzite material with the smallest band gap.", function (x) { return /\|/.test(x.line) && x.out === "CdS,2.42,4.82,wurtzite\n"; }],
       ["Run it again, but save the result in <code>answer.txt</code>.", function (x) { return x.get("answer.txt") === "CdS,2.42,4.82,wurtzite\n"; }]
+    ] },
+    jobs: { start: LAB, jobs: true, help: "qsub  qstat  qdel  ls  cat  head  tail  cd  pwd", tasks: [
+      ["Read the job script: <code>cat job.sh</code>. Find the line with <code>cd</code>.", function (x) { return /^cat\b.*job\.sh/.test(x.line); }],
+      ["Submit it: <code>qsub job.sh</code>", function (x) { return /^qsub\b.*job\.sh/.test(x.line) && /^\d/.test(x.out); }],
+      ["Look at it with <code>qstat</code> until the letter is <code>R</code>.", function (x) { return /^qstat\b/.test(x.line) && / R\n/.test(x.out); }],
+      ["Wait until it is gone from <code>qstat</code>. Then read the result in <code>best.txt</code>.", function (x) { return /5\.45 /.test(x.out) && /best/.test(x.line); }],
+      ["Now submit <code>broken.sh</code>, which has a mistake. When it is done, read its <code>.o</code> file.", function (x) { return /broken\.o/.test(x.line) && /No such file/.test(x.out); }],
+      ["What is missing in <code>broken.sh</code>? Read it and compare it with <code>job.sh</code>.", function (x) { return /^cat\b.*broken\.sh/.test(x.line); }],
+      ["Submit <code>long.sh</code>. It would run for ten hours. Delete it with <code>qdel</code> and its number.", function (x) { return x.deleted; }]
     ] }
   };
 
@@ -402,8 +463,8 @@
     var ol = root.querySelector("ol"), out = root.querySelector(".pt-out"), inp = root.querySelector("input"),
         pr = root.querySelector(".pt-prompt"), scr = root.querySelector(".pt-screen");
     set.tasks.forEach(function (t) { var li = document.createElement("li"); li.innerHTML = t[0]; ol.appendChild(li); });
-    function fresh() { st = { fs: copy(FILES), cwd: set.start, old: set.start, set: set }; done = 0; }
-    function prompt() { return "student@laptop:" + short(st.cwd) + "$ "; }
+    function fresh() { st = { fs: copy(FILES), cwd: set.start, old: set.start, set: set }; done = 0; if (set.jobs) { var l = node(st.fs, LAB); Object.keys(JOBFILES).forEach(function (k) { l[k] = JOBFILES[k]; }); st.jobs = []; st.next = 1234; } }
+    function prompt() { return "student@" + (set.jobs ? "server:" : "laptop:") + short(st.cwd) + "$ "; }
     function print(s, cls) { var e = document.createElement("div"); e.textContent = s; if (cls) e.className = cls; out.appendChild(e); }
     function mark() { for (var i = 0; i < ol.children.length; i++) ol.children[i].className = i < done ? "pt-done" : i === done ? "pt-now" : ""; }
     function hello() { print("Type a command and press Enter. Type help to see what works here.", "pt-hint"); }
@@ -423,7 +484,7 @@
           if (st.clear) { out.textContent = ""; st.clear = false; }
           if (r.err.length) print(r.err.join("\n"), "pt-err");
           if (r.out) print(r.out.replace(/\n$/, ""), "pt-ans");
-          var x = { line: line, again: hist.indexOf(line) >= 0 && hist.length > 0, before: before, cwd: st.cwd, out: r.out, get: function (p) { return node(st.fs, LAB + "/" + p); } };
+          var x = { line: line, deleted: st.deleted, again: hist.indexOf(line) >= 0 && hist.length > 0, before: before, cwd: st.cwd, out: r.out, get: function (p) { return node(st.fs, LAB + "/" + p); } };
           if (line && done < set.tasks.length && set.tasks[done][1](x)) {
             done++;
             if (done === set.tasks.length) print("All tasks done. Well done!", "pt-ok");

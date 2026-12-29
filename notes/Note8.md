@@ -1,27 +1,23 @@
-# Remote Servers
+# Remote Access with SSH
 
 ```{admonition} In this chapter
 :class: tip
-Use a powerful computer that is somewhere else: log in, send files, and run calculations.
+Work on a computer that is somewhere else, and move files between it and yours.
 ```
 
-## The big picture
+## The idea
 
-```{figure} figures/n7_cluster.png
+```{figure} figures/n8_ssh.png
 :width: 100%
 
-You connect to the login node and hand in a job. The scheduler decides where and when it runs.
+`ssh` takes you to the server. `scp` and `rsync` carry files back and forth.
 ```
 
-| Part | What it is for |
-|---|---|
-| Login node | Editing files and submitting jobs. Everybody shares it |
-| Scheduler | Puts jobs in a queue and starts them. Ours is called PBS |
-| Compute node | Does the calculation |
+A server has no screen for you. You use its shell through your own terminal, and everything you learned so far works there too.
 
-```{admonition} Never calculate on the login node
+```{admonition} Always check where you are
 :class: warning
-It slows down everybody who is logged in. Submit a job instead.
+Look at the prompt. `student@laptop` is your computer, `student@server` is the server. With two windows open it is easy to delete a file in the wrong place.
 ```
 
 ## Log in with SSH
@@ -82,73 +78,26 @@ Run these on **your own computer**. The colon `:` marks the side that is on the 
 
 Add `-n` to `rsync` to see what it would do without doing it.
 
-## Write a job script
+## Keep working when the connection breaks
 
-A job script is a shell script with a few extra lines that tell PBS what you need.
+If the network fails, programs you started in that terminal are usually stopped. `tmux` keeps them alive on the server.
 
-```bash
-#!/bin/bash
-#PBS -N si_test
-#PBS -l select=1:ncpus=4:mem=8gb
-#PBS -l walltime=01:00:00
-#PBS -j oe
-
-cd "$PBS_O_WORKDIR"
-./my_program > output.log
-```
-
-| Line | Tells PBS |
+| Task | Command |
 |---|---|
-| `-N si_test` | The name of the job |
-| `select=1:ncpus=4:mem=8gb` | I need 4 cores and 8 GB of memory |
-| `walltime=01:00:00` | It takes at most one hour |
-| `-j oe` | Put output and errors in one file |
-| `cd "$PBS_O_WORKDIR"` | Go to the directory where I submitted the job |
+| Start a session with a name | `tmux new -s work` |
+| Leave it running and go | Ctrl + B, then `d` |
+| Come back later | `tmux attach -t work` |
 
-Forgetting the `cd` line is a classic mistake. The job then starts in your home directory and does not find its files.
+This is for editing and small tasks. Real calculations go to the job scheduler ([Lecture 9](Note9.md)).
 
-:::{dropdown} How much should I ask for?
-Run a short test first. If it takes 40 minutes and 5 GB, ask for one hour and 8 GB.
+## When something goes wrong
 
-Too little: the scheduler may stop your job before it is finished. Far too much: you wait longer, and others cannot use what you blocked.
-:::
-
-:::{dropdown} My program needs a conda environment
-Activate it in the job script, before the program starts:
-
-```bash
-source ~/miniforge3/etc/profile.d/conda.sh
-conda activate materials
-```
-:::
-
-:::{dropdown} My cluster does not accept these lines
-Clusters differ. `select=` is used by OpenPBS and PBS Professional. Older Torque systems write `-l nodes=1:ppn=4`, and some clusters also need a queue name with `-q`. Slurm is a different scheduler with its own commands. Ask for an example script that works on your cluster.
-:::
-
-## Run it
-
-| Step | Command |
+| Message | What to check |
 |---|---|
-| Submit | `qsub job.sh` |
-| How is it doing? | `qstat -u $USER` |
-| Watch the output | `tail -f output.log` (Ctrl + C to stop watching) |
-| Cancel | `qdel` and the job ID |
-
-`qstat` shows one letter for the state:
-
-| `Q` | `R` | `H` | `E` |
-|---|---|---|---|
-| waiting | running | held | ending |
-
-If a job ends at once, read the file whose name ends in `.o` and the job number, for example `si_test.o1234`. The error message is usually there.
-
-## Be a good neighbour
-
-- Test small first, then submit the big set.
-- Ask only for what you need.
-- Delete files you no longer need, and copy important results somewhere else. The server is not a backup.
-- When you ask for help, send the job ID, the script and the exact error message.
+| `Connection timed out` | Is the address right? Do you need the campus network or a VPN? A special port? |
+| `Connection refused` | Is the port right? Is the server running? |
+| `Permission denied` | User name, password, or the key was not copied |
+| `UNPROTECTED PRIVATE KEY FILE` | `chmod 600 ~/.ssh/id_ed25519` |
 
 ## Quick check
 
@@ -160,12 +109,12 @@ The public one, `id_ed25519.pub`. The private key never leaves your computer.
 On your own computer, not on the server.
 :::
 
-:::{dropdown} 3. A job stops at once: "No such file or directory". The file exists. What is missing?
-Probably `cd "$PBS_O_WORKDIR"`.
+:::{dropdown} 3. You ran `scp file.txt mylab` and nothing arrived on the server. Why?
+The colon is missing. Without it, `scp` makes a local copy called `mylab`. Write `scp file.txt mylab:`.
 :::
 
-:::{dropdown} 4. What happens when a job reaches its walltime?
-The scheduler stops it, finished or not.
+:::{dropdown} 4. How do you know on which computer you are?
+Look at the prompt, or type `hostname`.
 :::
 
-Next: [Lab 8](../labs/Lab8.md), submit your first job.
+Next: [Lab 8](../labs/Lab8.md), log in and move some files.

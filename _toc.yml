@@ -25,7 +25,9 @@ parts:
   - file: notes/Note7
     title: "7. Python Environments"
   - file: notes/Note8
-    title: "8. Remote Servers"
+    title: "8. Remote Access with SSH"
+  - file: notes/Note9
+    title: "9. The Job Scheduler"
 - caption: Labs
   numbered: false
   chapters:
@@ -44,7 +46,9 @@ parts:
   - file: labs/Lab7
     title: "Lab 7. Python Environments"
   - file: labs/Lab8
-    title: "Lab 8. Remote Servers"
+    title: "Lab 8. Remote Access with SSH"
+  - file: labs/Lab9
+    title: "Lab 9. The Job Scheduler"
 - caption: Reference
   numbered: false
   chapters:

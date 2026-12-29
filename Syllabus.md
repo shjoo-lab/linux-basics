@@ -1,6 +1,6 @@
 # Syllabus
 
-Eight lectures, each paired with a hands-on lab. The labs can be done on Windows (WSL2), Mac or Linux.
+Nine lectures, each paired with a hands-on lab. The labs can be done on Windows (WSL2), Mac or Linux.
 
 ## Schedule
 
@@ -13,7 +13,8 @@ Eight lectures, each paired with a hands-on lab. The labs can be done on Windows
 | 5. Permissions & Processes | Ownership, `chmod`, processes, environment variables, `PATH` | Control programs and set up your shell |
 | 6. Shell Scripts | Variables, arguments, loops, conditions, safe scripting | Automate a lattice-parameter scan |
 | 7. Python Environments | Miniforge, conda environments, `pip`, reproducible setups | Build an environment and fit an energy curve |
-| 8. Remote Servers | SSH, keys, file transfer, clusters, PBS jobs | Submit and monitor a job |
+| 8. Remote Access with SSH | Logging in, keys, `scp` and `rsync`, `tmux` | Connect to a server and move files |
+| 9. The Job Scheduler | Clusters, PBS job scripts, `qsub` and `qstat`, finding errors, many jobs | Submit and monitor a job |
 
 ## Learning outcomes
 
@@ -28,4 +29,4 @@ After the course you should be able to
 
 ## Choosing what you need
 
-Students who only need Linux for a course can stop after Lecture 7. Students who join a research group and will use a computing cluster should complete all eight.
+Students who only need Linux for a course can stop after Lecture 7. Students who join a research group and will use a computing cluster should complete all nine.

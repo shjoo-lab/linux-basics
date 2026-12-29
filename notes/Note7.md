@@ -111,7 +111,7 @@ The file lists the packages you asked for. Send it to a friend, or use it to bui
 |---|---|
 | Is conda already there? | Ask, or try `module avail` |
 | Environments are big | Check with `du -sh ~/miniforge3`, clean with `conda clean --all` |
-| A job does not know your environment | Activate it inside the job script ([Lecture 8](Note8.md)) |
+| A job does not know your environment | Activate it inside the job script ([Lecture 9](Note9.md)) |
 
 ## Quick check
 
