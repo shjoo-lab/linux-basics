@@ -1,60 +1,69 @@
 format: jb-book
 root: Overview
 parts:
-- caption: Start Here
-  numbered: false
-  chapters:
-  - file: Syllabus
-  - file: Stuck
-    title: "I Am Stuck"
 - caption: "Stage 1: Your Computer"
   numbered: false
   chapters:
   - file: notes/Note1
     title: "1. Linux and the Terminal"
-  - file: Setup
-  - file: labs/Lab1
-    title: "Lab 1. First Commands"
+    sections:
+    - file: Setup
+    - file: labs/Lab1
+      title: "Lab 1"
   - file: notes/Note2
     title: "2. The File System"
-  - file: labs/Lab2
-    title: "Lab 2. Move Around"
+    sections:
+    - file: labs/Lab2
+      title: "Lab 2"
   - file: notes/Note3
     title: "3. Working with Files"
-  - file: labs/Lab3
-    title: "Lab 3. Working with Files"
+    sections:
+    - file: labs/Lab3
+      title: "Lab 3"
   - file: notes/Note4
     title: "4. Text and Pipes"
-  - file: labs/Lab4
-    title: "Lab 4. Text and Pipes"
+    sections:
+    - file: labs/Lab4
+      title: "Lab 4"
   - file: notes/Note5
     title: "5. Permissions & Processes"
-  - file: labs/Lab5
-    title: "Lab 5. Permissions & Processes"
+    sections:
+    - file: labs/Lab5
+      title: "Lab 5"
   - file: notes/Note6
     title: "6. Shell Scripts"
-  - file: labs/Lab6
-    title: "Lab 6. Shell Scripts"
+    sections:
+    - file: labs/Lab6
+      title: "Lab 6"
   - file: notes/Note7
     title: "7. Python Environments"
-  - file: labs/Lab7
-    title: "Lab 7. Python Environments"
+    sections:
+    - file: labs/Lab7
+      title: "Lab 7"
   - file: Challenge
-    title: "Stage 1 Challenge"
+    title: "Challenge"
 - caption: "Stage 2: The HPC Cluster"
   numbered: false
   chapters:
   - file: notes/Note8
     title: "8. Remote Access with SSH"
-  - file: labs/Lab8
-    title: "Lab 8. Remote Access with SSH"
+    sections:
+    - file: labs/Lab8
+      title: "Lab 8"
   - file: notes/Note9
     title: "9. The Job Scheduler"
-  - file: labs/Lab9
-    title: "Lab 9. The Job Scheduler"
-- caption: Reference
+    sections:
+    - file: labs/Lab9
+      title: "Lab 9"
+- caption: "Help"
   numbered: false
   chapters:
+  - file: Stuck
+    title: "I Am Stuck"
   - file: CheatSheet
     title: "Command Summary"
+- caption: "About"
+  numbered: false
+  chapters:
+  - file: Syllabus
   - file: Resources
