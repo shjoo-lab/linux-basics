@@ -73,24 +73,31 @@ The terminal is the window. The shell is the program in it that understands you.
 Think of a nut. The kernel is the core, and the shell is the layer around it that you can touch.
 ```
 
-## The prompt
+## Read a line in the terminal
 
-When the shell is ready, it shows a prompt and waits.
-
-```text
-student@laptop:~$
-```
-
-| `student` | `laptop` | `~` | `$` |
-|---|---|---|---|
-| who you are | which computer | where you are | ready for a command |
-
-## The parts of a command
+When the shell is ready, it shows a prompt and waits. You type your command after it.
 
 ```{figure} figures/n1_command.png
-:width: 85%
+:width: 100%
 
-"List the folder linux-lab, with details."
+"Show the contents of linux-lab, with details."
+```
+
+| Part | Meaning |
+|---|---|
+| `student` | Your user name |
+| `laptop` | The name of the computer. Useful when you work on several |
+| `~` | The directory you are in. `~` is your home directory |
+| `$` | Ready for your command. `#` instead means you are the administrator (root), so be careful |
+| `ls` | The command: what to do |
+| `-l` | An option: how to do it. Starts with `-` or, for long names, `--` as in `--help` |
+| `linux-lab` | An argument: what to do it to |
+
+Options and arguments are not always needed. `ls` alone works too.
+
+```{admonition} Do not type the $
+:class: warning
+Many websites write commands as `$ ls -l`. The `$` is only the prompt. Type `ls -l`.
 ```
 
 Two rules cause most beginner's errors:
