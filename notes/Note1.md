@@ -2,14 +2,20 @@
 
 ```{admonition} In this chapter
 :class: tip
-How a command line differs from a graphical interface, what Linux, a terminal and a shell are, how a command is built, how files are organised in a single tree, how to describe a location with a path, and how to find help.
+What Linux is, how a command line differs from a graphical interface, what a terminal and a shell are, how a command is built, how files are organised in a single tree, how to describe a location with a path, and how to find help.
 ```
 
-## Two ways to use a computer
+## What is Linux?
 
-There are two common ways to tell a computer what to do.
+Linux is an operating system, the software that manages a computer and lets other programs run on it. Windows and macOS are operating systems too. Linux differs from them in being open source: anyone may read, use and change its code, free of charge.
 
-In a graphical user interface (GUI) you see windows, icons and menus, and you use a mouse or your finger. Windows, macOS and your phone are normally used this way. In a command-line interface (CLI) you type an instruction as text, press Enter and read the answer as text.
+You may not have seen it on a laptop, but it is everywhere else. It runs most web servers and practically every supercomputer, and Android phones are built on its core. Simulation codes in physics, chemistry and materials science are usually written with Linux in mind.
+
+Linux comes in many versions, called distributions. Ubuntu is common on personal computers, and Rocky Linux is often found on research servers. They look a little different and install software in different ways, but the commands in this course work on all of them.
+
+## GUI and CLI
+
+There are two common ways to tell a computer what to do. In a graphical user interface (GUI) you click icons and menus with a mouse. In a command-line interface (CLI) you type an instruction, press Enter and read the answer as text.
 
 ```{figure} figures/n1_gui_cli.png
 :width: 90%
@@ -17,28 +23,34 @@ In a graphical user interface (GUI) you see windows, icons and menus, and you us
 The same folder in a graphical file manager and in a terminal (simplified). Both show the same files on the same disk; only the way of working differs.
 ```
 
-| | GUI | CLI |
-|---|---|---|
-| How you work | Click, drag, choose from menus | Type commands |
-| Learning | Easy to start; the options are visible | Harder to start; you must know the commands |
-| Repeating a task | Click through every step again | Run the same command again, or put it in a script |
-| Many files | Slow and easy to miss one | One command can handle thousands |
-| Keeping a record | Difficult to write down what you clicked | The command itself is the record |
-| Remote computers | Needs a fast connection | Works well even over a slow one |
-| Best for | Viewing structures, plots and images; drawing | Running calculations, handling data, automation |
+Everything you do with files in a window has a command that does the same:
 
-Neither is better in general, and in research you will use both. A typical day might include drawing a structure in a graphical program such as VESTA, running the calculation from the command line, and looking at the plot in a window again.
+| Task | GUI | CLI |
+|---|---|---|
+| Open a folder | Double-click it | `cd` |
+| See what is inside | Look at the window | `ls` |
+| Copy a file | Copy and paste | `cp` |
+| Move or rename a file | Drag it, or choose Rename | `mv` |
+| Delete a file | Drag it to the recycle bin | `rm` (deleted at once, no recycle bin) |
+| Repeat a task for 1000 files | Click many times | One command |
+
+The choice does not depend on the operating system. Ubuntu has a graphical desktop, and Windows and macOS have command lines. What is special about Linux is how much can be done from the command line, and that servers are often used in no other way.
+
+## Why the command line?
+
+Typing commands feels slow and unfamiliar at first. For research it is worth learning, for four reasons:
+
+- It works everywhere. Most servers and supercomputers have no graphical interface, and a text connection is quick even over a slow network.
+- It can be repeated. A command can be run again exactly, or saved in a script, so your work is reproducible.
+- It scales. The same command handles one file or a thousand.
+- It leaves a record. The commands you typed show what you did.
+
+A GUI remains the better tool for looking at things, such as a crystal structure or a plot. In research you will use both: draw a structure in a graphical program such as VESTA, run the calculation from the command line, and view the result in a window again.
 
 ```{admonition} Worked example: one task, two ways
 :class: note
 You want to copy 200 output files whose names end in `.log` into a folder called `backup`. In a GUI you create the folder, select the files among all the others, copy, open the folder and paste. On the command line you type `mkdir backup` and then `cp *.log backup`. With 2000 files, the commands are exactly the same.
 ```
-
-## Why the command line?
-
-Linux is a free, open-source operating system. It runs most web servers and practically every supercomputer, so simulation codes in physics, chemistry and materials science are written with Linux in mind.
-
-Most of these machines have no graphical interface at all, so the command line is the only way to use them. Typing seems slow at first, but it has three advantages for research. A command can be repeated exactly, so your work is reproducible. A command can be applied to a thousand files as easily as to one. And a command works in the same way on your laptop and on a machine at the other side of the world.
 
 ## Terminal, shell and kernel
 
@@ -138,7 +150,7 @@ When a command does not work, first run `pwd` and `ls`. Being in the wrong direc
 
 ## Key terms
 
-Graphical user interface (GUI), command-line interface (CLI), operating system, kernel, terminal, shell, bash, prompt, command, option, argument, directory, root directory, home directory, absolute path, relative path, manual page, tab completion.
+Operating system, open source, distribution, graphical user interface (GUI), command-line interface (CLI), kernel, terminal, shell, bash, prompt, command, option, argument, directory, root directory, home directory, absolute path, relative path, manual page, tab completion.
 
 ## Check your understanding
 

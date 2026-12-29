@@ -6,7 +6,7 @@ Seven lectures, each paired with a hands-on lab. The labs can be done on Windows
 
 | Lecture | Topics | Lab |
 |---|---|---|
-| 1. The Shell | GUI and CLI, terminal and shell, commands and options, directory tree, paths, getting help | Move around the file system |
+| 1. The Shell | What Linux is, GUI and CLI, terminal and shell, commands and options, directory tree, paths, getting help | Move around the file system |
 | 2. Working with Files | Create, view, copy, move and delete; wildcards; text editors; archives | Organise a project folder |
 | 3. Text and Pipes | Redirection, pipes, `grep`, `sort`, `cut`, `awk`, `sed` | Extract energies from output files |
 | 4. Permissions & Processes | Ownership, `chmod`, processes, environment variables, `PATH` | Control programs and set up your shell |
