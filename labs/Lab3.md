@@ -7,7 +7,7 @@ In this lab you read, copy, move and delete files, and build a tidy project fold
 - Read text files with `cat`, `less`, `head` and `tail`
 - Create, copy, move and delete files safely
 - Use wildcards to act on many files
-- Edit a file in the terminal, and pack a directory
+- Write a file with `vi`, and pack a directory
 
 ## Reading files
 
@@ -186,15 +186,15 @@ $ ls input
 Si.xyz
 ```
 
-## Editing with nano
+## Editing with vi
 
 Create a file that describes your project.
 
 ```bash
-nano README.txt
+vi README.txt
 ```
 
-Type a few lines, for example:
+Press `i`. When `-- INSERT --` appears at the bottom, type a few lines, for example:
 
 ```text
 Silicon lattice-parameter scan
@@ -203,7 +203,7 @@ input/   structure file
 output/  log files
 ```
 
-You can only move with the arrow keys; the mouse does not work here. Press Ctrl + O and then Enter to save, and Ctrl + X to leave. Check the result.
+Move with the arrow keys, not with the mouse. When you are done, press Esc, type `:wq` and press Enter. Check the result.
 
 ```bash
 cat README.txt
@@ -215,6 +215,16 @@ Author: your name
 input/   structure file
 output/  log files
 ```
+
+Now change it. Open the file again with `vi README.txt` and try these keys **in normal mode**, that is, without pressing `i`:
+
+| Do this | Keys |
+|---|---|
+| Go to the last line | `G` |
+| Add a line below and type a date | `o`, type, Esc |
+| Go to the first line | `gg` |
+| Delete the line, then bring it back | `dd`, then `u` |
+| Save and leave | `:wq` and Enter |
 
 ## Finding and packing
 
@@ -314,4 +324,4 @@ rm -r backup
 ## Dive deeper
 
 - [Working With Files and Directories (Software Carpentry)](https://swcarpentry.github.io/shell-novice/03-create.html)
-- Type `vimtutor` in the terminal for a 30-minute interactive introduction to vim
+- Type `vimtutor` in the terminal: a 30-minute lesson that lets you practise inside the editor. Worth your time

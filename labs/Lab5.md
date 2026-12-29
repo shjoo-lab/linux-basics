@@ -28,7 +28,7 @@ $ echo "echo Hello from my script" > hello.sh
 $ cat hello.sh
 echo Hello from my script
 $ ls -l hello.sh
--rw-rw-r-- 1 student student 26 Dec 29 17:44 hello.sh
+-rw-rw-r-- 1 student student 26 Dec 29 18:22 hello.sh
 ```
 
 You have made a file that contains one command. That is already a script.
@@ -54,7 +54,7 @@ ls -l hello.sh
 ```text
 $ chmod u+x hello.sh
 $ ls -l hello.sh
--rwxrw-r-- 1 student student 26 Dec 29 17:44 hello.sh
+-rwxrw-r-- 1 student student 26 Dec 29 18:22 hello.sh
 $ ./hello.sh
 Hello from my script
 ```
@@ -73,10 +73,10 @@ ls -l secret.txt
 $ echo "private data" > secret.txt
 $ chmod 600 secret.txt
 $ ls -l secret.txt
--rw------- 1 student student 13 Dec 29 17:44 secret.txt
+-rw------- 1 student student 13 Dec 29 18:22 secret.txt
 $ chmod 644 secret.txt
 $ ls -l secret.txt
--rw-r--r-- 1 student student 13 Dec 29 17:44 secret.txt
+-rw-r--r-- 1 student student 13 Dec 29 18:22 secret.txt
 ```
 
 `600` lets only the owner read and write. `644` lets everybody read.
@@ -228,21 +228,21 @@ It works from every directory, without `./`.
 
 ## Making it permanent
 
-The change to `PATH` is lost when you close the terminal. To keep it, make a backup of `~/.bashrc` and open the file. If `cp` reports that the file does not exist, just continue; nano will create it.
+The change to `PATH` is lost when you close the terminal. To keep it, make a backup of `~/.bashrc` and open the file. If `cp` reports that the file does not exist, just continue; vi will create it.
 
 ```bash
 cp ~/.bashrc ~/.bashrc.backup
-nano ~/.bashrc
+vi ~/.bashrc
 ```
 
-Go to the end of the file and add these lines:
+Press `G` to go to the end of the file and `o` to start a new line. Add these lines:
 
 ```bash
 export PATH="$HOME/bin:$PATH"
 alias ll='ls -lh'
 ```
 
-Save, leave, and load the file again.
+Press Esc, save and leave with `:wq`, and load the file again.
 
 ```bash
 source ~/.bashrc
@@ -274,7 +274,7 @@ ls -l hello.sh
 $ cd ~/linux-lab/practice
 $ chmod 750 hello.sh
 $ ls -l hello.sh
--rwxr-x--- 1 student student 26 Dec 29 17:44 hello.sh
+-rwxr-x--- 1 student student 26 Dec 29 18:22 hello.sh
 ```
 
 Exercise 2:

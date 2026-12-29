@@ -57,7 +57,7 @@ Copy the public key to the server. Add `-p` and the port number if you need it.
 ssh-copy-id username@server.example.ac.kr
 ```
 
-Now make a short name for the server. Open the configuration file with `nano ~/.ssh/config` and add:
+Now make a short name for the server. Open the configuration file with `vi ~/.ssh/config`, press `i`, and add:
 
 ```text
 Host mylab

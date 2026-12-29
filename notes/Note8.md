@@ -2,7 +2,7 @@
 
 ```{admonition} In this chapter
 :class: tip
-Work on a computer that is somewhere else, and move files between it and yours.
+Log in to the cluster from your own computer, and move files between the two.
 ```
 
 ## The idea
@@ -12,6 +12,8 @@ Work on a computer that is somewhere else, and move files between it and yours.
 
 `ssh` takes you to the server. `scp` and `rsync` carry files back and forth.
 ```
+
+The server is usually the entrance to an HPC cluster: many computers in a server room that do the heavy calculations. [Lecture 9](Note9.md) shows how to use them. First you have to get in.
 
 A server has no screen for you. You use its shell through your own terminal, and everything you learned so far works there too.
 

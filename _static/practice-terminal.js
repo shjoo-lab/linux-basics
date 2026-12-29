@@ -282,6 +282,98 @@
       return { out: "", err: err };
     }
   };
+  /* ---------- a small imitation of vi ---------- */
+  CMD.vi = CMD.vim = function (st, a) {
+    var names = flags(a).names;
+    if (names.length !== 1) throw "Give vi one file name, for example: vi notes.txt";
+    var p = resolve(st.cwd, names[0]), n = node(st.fs, p);
+    if (isDir(n)) throw '"' + names[0] + '" is a directory';
+    if (n === undefined && !isDir(node(st.fs, up(p)))) throw "The directory " + up(p) + " does not exist.";
+    st.vi = { name: names[0], path: p, l: n ? lines(n) : [""], x: 0, y: 0, mode: "n", cmd: "", key: "", undo: [], clip: "", dirty: false,
+      msg: '"' + names[0] + '"' + (n === undefined ? " [New]" : " " + lines(n).length + "L, " + n.length + "B") };
+    if (!st.vi.l.length) st.vi.l = [""];
+    return "";
+  };
+  function viKey(st, k) {
+    var v = st.vi, L = v.l, ev = "";
+    function clip() {
+      v.y = Math.max(0, Math.min(v.l.length - 1, v.y));
+      v.x = Math.max(0, Math.min(v.l[v.y].length - (v.mode === "i" ? 0 : 1), v.x));
+    }
+    function keep() { v.undo.push({ l: v.l.slice(), x: v.x, y: v.y }); v.dirty = true; }
+    function insert() { v.mode = "i"; v.msg = ""; }
+    function find() {
+      if (!v.find) return;
+      for (var i = 1; i <= L.length; i++) {
+        var y = (v.y + i) % L.length, x = L[y].indexOf(v.find);
+        if (x >= 0) { v.y = y; v.x = x; return; }
+      }
+      v.msg = "E486: Pattern not found: " + v.find;
+    }
+    if (v.mode === "i") {
+      if (k === "Escape") { v.mode = "n"; v.x--; ev = "esc"; }
+      else if (k === "Enter") { L.splice(v.y + 1, 0, L[v.y].slice(v.x)); L[v.y] = L[v.y].slice(0, v.x); v.y++; v.x = 0; }
+      else if (k === "Backspace") {
+        if (v.x) { L[v.y] = L[v.y].slice(0, v.x - 1) + L[v.y].slice(v.x); v.x--; }
+        else if (v.y) { v.x = L[v.y - 1].length; L[v.y - 1] += L[v.y]; L.splice(v.y, 1); v.y--; }
+      }
+      else if (k === "Tab") { L[v.y] = L[v.y].slice(0, v.x) + "    " + L[v.y].slice(v.x); v.x += 4; }
+      else if (k.length === 1) { L[v.y] = L[v.y].slice(0, v.x) + k + L[v.y].slice(v.x); v.x++; }
+    } else if (v.mode === "c") {
+      if (k === "Escape" || (k === "Backspace" && v.cmd.length === 1)) { v.mode = "n"; v.cmd = ""; }
+      else if (k === "Backspace") v.cmd = v.cmd.slice(0, -1);
+      else if (k.length === 1) v.cmd += k;
+      else if (k === "Enter") {
+        var c = v.cmd; v.mode = "n"; v.cmd = ""; v.msg = "";
+        if (c[0] === "/") { v.find = c.slice(1) || v.find; find(); }
+        else if (/^:\d+$/.test(c)) { v.y = c.slice(1) - 1; v.x = 0; }
+        else if (/^:(w|wq|x)!?$/.test(c)) {
+          if (!mine(v.path)) v.msg = "E212: Can't open file for writing";
+          else {
+            var s = v.l.join("\n") + "\n";
+            if (v.l.length === 1 && v.l[0] === "") s = "";
+            put(st, v.path, s); v.dirty = false; ev = "saved";
+            v.msg = '"' + v.name + '" ' + lines(s).length + "L, " + s.length + "B written";
+            if (c[1] !== "w" || c[2] === "q") { ev = "wq"; st.vi = null; }
+          }
+        }
+        else if (c === ":q" && v.dirty) v.msg = "E37: No write since last change (add ! to override)";
+        else if (/^:q!?$/.test(c)) { ev = v.dirty ? "forced" : "quit"; st.vi = null; }
+        else if (c === ":set paste" || c === ":set nu" || c === ":set number") v.msg = "This practice vi ignores " + c;
+        else if (c !== ":") v.msg = "E492: Not an editor command: " + c.slice(1);
+      }
+    } else {
+      var two = v.key + k; v.key = ""; if (k !== "Escape") v.msg = "";
+      if (two === "dd") { keep(); v.clip = L.splice(v.y, 1)[0]; if (!L.length) L.push(""); ev = "dd"; }
+      else if (two === "dG") { keep(); v.clip = L.splice(v.y).join("\n"); if (!L.length) L.push(""); }
+      else if (two === "yy") v.clip = L[v.y];
+      else if (two === "gg") { v.y = 0; v.x = 0; }
+      else if (/^[dyg]$/.test(k)) v.key = k;
+      else if (k === "i") { keep(); insert(); ev = "insert"; }
+      else if (k === "a") { keep(); insert(); v.x++; ev = "insert"; }
+      else if (k === "A") { keep(); insert(); v.x = L[v.y].length; ev = "insert"; }
+      else if (k === "I") { keep(); insert(); v.x = 0; ev = "insert"; }
+      else if (k === "o" || k === "O") { keep(); if (k === "o") v.y++; L.splice(v.y, 0, ""); v.x = 0; insert(); ev = "insert"; }
+      else if (k === "x") { if (L[v.y]) { keep(); L[v.y] = L[v.y].slice(0, v.x) + L[v.y].slice(v.x + 1); } }
+      else if (k === "p") { if (v.clip) { keep(); Array.prototype.splice.apply(L, [v.y + 1, 0].concat(v.clip.split("\n"))); v.y++; v.x = 0; } }
+      else if (k === "u") { var b = v.undo.pop(); if (b) { v.l = b.l; v.x = b.x; v.y = b.y; } else v.msg = "Already at oldest change"; }
+      else if (k === "h" || k === "ArrowLeft" || k === "Backspace") v.x--;
+      else if (k === "l" || k === "ArrowRight" || k === " ") v.x++;
+      else if (k === "j" || k === "ArrowDown") v.y++;
+      else if (k === "k" || k === "ArrowUp") v.y--;
+      else if (k === "Enter") { v.y++; v.x = 0; }
+      else if (k === "0" || k === "Home") v.x = 0;
+      else if (k === "$" || k === "End") v.x = 1e9;
+      else if (k === "G") { v.y = 1e9; v.x = 0; }
+      else if (k === "n") find();
+      else if (k === ":" || k === "/") { v.mode = "c"; v.cmd = k; }
+      else if (k.length === 1 && k !== "\u001b") v.msg = "You are in normal mode. Press i to type text.";
+    }
+    if (v.mode === "i" && /^Arrow/.test(k)) { v.x += k === "ArrowRight" ? 1 : k === "ArrowLeft" ? -1 : 0; v.y += k === "ArrowDown" ? 1 : k === "ArrowUp" ? -1 : 0; }
+    clip();
+    return ev;
+  }
+
   /* ---------- a very small imitation of PBS ---------- */
   var GOOD = "#!/bin/bash\n#PBS -N lattice\n#PBS -l select=1:ncpus=1:mem=1gb\n#PBS -l walltime=00:05:00\n#PBS -j oe\n\ncd \"$PBS_O_WORKDIR\"\n" +
     "echo \"Job started\"\nbash find_best.sh results > best.txt\necho \"Job finished\"\n";
@@ -369,7 +461,7 @@
         s.forEach(function (t) { w = w.concat(expand(st, t)); });
         var name = w.shift(), piped = k < stages.length - 1 || !!target;
         if (!has(CMD, name)) {
-          res.err.push(/^(awk|sed|file|man|history|date|hostname|sleep|less|nano|vim|vi|find|tar|du|df|chmod|sudo|python|python3|for)$/.test(name)
+          res.err.push(/^(awk|sed|file|man|history|date|hostname|sleep|less|nano|find|tar|du|df|chmod|sudo|python|python3|for)$/.test(name)
             ? name + " is a real command, but not part of this small practice terminal. Try it in the lab."
             : "bash: " + name + ": command not found");
           data = ""; return;
@@ -409,7 +501,7 @@
       ["From there, go to <code>data</code> with one command. Use <code>..</code>", function (x) { return x.before === LAB + "/results" && x.cwd === LAB + "/data" && /\.\./.test(x.line); }],
       ["Go back home.", function (x) { return x.cwd === HOME && x.before !== HOME; }]
     ] },
-    files: { start: LAB, help: "ls  cd  pwd  cat  head  tail  mkdir  rmdir  touch  echo (with > and >>)  cp  mv  rm", tasks: [
+    files: { start: LAB, help: "ls  cd  pwd  cat  head  tail  mkdir  rmdir  touch  echo (with > and >>)  cp  mv  rm  vi", tasks: [
       ["Show the last 2 lines of <code>results/si_5.40.log</code>.", function (x) { return /^tail\b/.test(x.line) && /^Total energy = -43\.35900 eV\nStatus: CONVERGED\n$/.test(x.out); }],
       ["Make <code>project/input</code> with one command. <code>project</code> does not exist yet.", function (x) { return isDir(x.get("project/input")); }],
       ["Copy <code>structures/Si.xyz</code> into <code>project/input</code>.", function (x) { return !!x.get("project/input/Si.xyz") && !!x.get("structures/Si.xyz"); }],
@@ -420,6 +512,16 @@
       ["Use <code>ls</code> to check which files in <code>project</code> match <code>si_5.5*.log</code>.", function (x) { return /^ls\b.*\*/.test(x.line) && /si_5\.50\.log\s+\S*si_5\.55\.log\n$/.test(x.out) && !/5\.4/.test(x.out); }],
       ["Now delete exactly those files.", function (x) { return logs(x.get("project")) === 5 && x.get("project/si_5.50.log") === undefined && x.get("project/si_5.55.log") === undefined; }],
       ["Delete the whole <code>project</code> directory.", function (x) { return x.get("project") === undefined && !!x.get("results"); }]
+    ] },
+    vi: { start: LAB, help: "vi  cat  ls  cd  pwd  rm", tasks: [
+      ["Open a new file: <code>vi notes.txt</code>", function (x) { return x.ev === "open" && /notes\.txt$/.test(x.vi.path); }],
+      ["Press <code>i</code>. Look at the bottom: <code>-- INSERT --</code>. Now type your name.", function (x) { return x.vi && x.vi.mode === "i" && x.vi.l.join("").length > 1; }],
+      ["Press <code>Esc</code> to go back to normal mode.", function (x) { return x.ev === "esc"; }],
+      ["Save and leave: type <code>:wq</code> and press Enter.", function (x) { return x.ev === "wq" && !!x.get("notes.txt"); }],
+      ["Read your file with <code>cat</code>.", function (x) { return /^cat\b.*notes\.txt/.test(x.line) && !!x.out; }],
+      ["Open it again. Press <code>o</code> to start a new line, type something, then save and leave.", function (x) { return x.ev === "wq" && lines(x.get("notes.txt") || "").length > 1; }],
+      ["Open it once more. Delete a line with <code>dd</code>, then leave <b>without</b> saving: <code>:q!</code>", function (x) { return x.ev === "forced" && lines(x.get("notes.txt") || "").length > 1; }],
+      ["Check with <code>cat</code> that nothing was lost.", function (x) { return /^cat\b.*notes\.txt/.test(x.line) && lines(x.out).length > 1; }]
     ] },
     text: { start: LAB, help: "grep  sort  uniq  cut  head  tail  wc  cat  ls  cd  and  |  >  >>", tasks: [
       ["Find the lines with <code>wurtzite</code> in <code>data/materials.csv</code>.", function (x) { return /^grep\b/.test(x.line) && lines(x.out).length === 4 && /GaN/.test(x.out) && /CdS/.test(x.out); }],
@@ -459,13 +561,54 @@
     var set = SETS[root.dataset.set || "move"], st, hist = [], pos = 0, done = 0;
     root.innerHTML = '<ol class="pt-tasks"></ol><div class="pt-screen"><div class="pt-out" aria-live="polite"></div>' +
       '<label class="pt-line"><span class="pt-prompt"></span><input type="text" aria-label="Type a command" ' +
-      'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label></div>';
+      'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label></div>' +
+      '<div class="pt-vi" tabindex="0" role="application" aria-label="Practice vi editor" hidden></div>';
     var ol = root.querySelector("ol"), out = root.querySelector(".pt-out"), inp = root.querySelector("input"),
         pr = root.querySelector(".pt-prompt"), scr = root.querySelector(".pt-screen");
     set.tasks.forEach(function (t) { var li = document.createElement("li"); li.innerHTML = t[0]; ol.appendChild(li); });
     function fresh() { st = { fs: copy(FILES), cwd: set.start, old: set.start, set: set }; done = 0; if (set.jobs) { var l = node(st.fs, LAB); Object.keys(JOBFILES).forEach(function (k) { l[k] = JOBFILES[k]; }); st.jobs = []; st.next = 1234; } }
     function prompt() { return "student@" + (set.jobs ? "server:" : "laptop:") + short(st.cwd) + "$ "; }
     function print(s, cls) { var e = document.createElement("div"); e.textContent = s; if (cls) e.className = cls; out.appendChild(e); }
+    var ed = root.querySelector(".pt-vi");
+    function check(x) {
+      x.get = function (p) { return node(st.fs, LAB + "/" + p); };
+      if (done < set.tasks.length && set.tasks[done][1](x)) {
+        done++; mark();
+        if (done === set.tasks.length) print("All tasks done. Well done!", "pt-ok");
+      }
+    }
+    function draw() {
+      var v = st.vi, rows = 11, top;
+      if (!v) { ed.hidden = true; scr.hidden = false; pr.textContent = prompt(); scr.scrollTop = scr.scrollHeight; inp.focus({ preventScroll: true }); return; }
+      top = v.top = Math.max(Math.min(v.top || 0, v.y), v.y - rows + 1);
+      ed.textContent = "";
+      for (var i = top; i < top + rows; i++) {
+        var d = document.createElement("div"), s = v.l[i];
+        if (s === undefined) { d.textContent = "~"; d.className = "pt-tilde"; }
+        else if (i === v.y && v.mode !== "c") {
+          var c = document.createElement("span"); c.className = v.mode === "i" ? "pt-bar" : "pt-block"; c.textContent = s[v.x] || " ";
+          d.append(s.slice(0, v.x), c, s.slice(v.x + 1));
+        } else d.textContent = s || " ";
+        ed.appendChild(d);
+      }
+      var b = document.createElement("div"); b.className = "pt-status";
+      b.textContent = v.mode === "c" ? v.cmd + "_" : v.mode === "i" ? "-- INSERT --" : v.msg || " ";
+      ed.appendChild(b);
+    }
+    ed.addEventListener("keydown", function (e) {
+      if (!st.vi || e.ctrlKey || e.metaKey || e.altKey) { if (e.ctrlKey && e.key === "[") e.preventDefault(); else { e.stopPropagation(); return; } }
+      e.stopPropagation(); e.preventDefault();
+      if (e.isComposing || e.key === "Process" || /[\u3131-\uD7A3]/.test(e.key)) { st.vi.msg = "Switch your keyboard to English."; draw(); return; }
+      var ev = viKey(st, e.ctrlKey ? "Escape" : e.key);
+      draw(); check({ line: "", out: "", ev: ev, vi: st.vi, cwd: st.cwd, before: st.cwd });
+    });
+    ed.addEventListener("paste", function (e) {
+      if (!st.vi) return;
+      e.preventDefault();
+      if (st.vi.mode !== "i") st.vi.msg = "Press i first, then paste.";
+      else (e.clipboardData.getData("text") || "").replace(/\r/g, "").split("").forEach(function (c) { viKey(st, c === "\n" ? "Enter" : c === "\t" ? "Tab" : c); });
+      draw(); check({ line: "", out: "", ev: "", vi: st.vi, cwd: st.cwd, before: st.cwd });
+    });
     function mark() { for (var i = 0; i < ol.children.length; i++) ol.children[i].className = i < done ? "pt-done" : i === done ? "pt-now" : ""; }
     function hello() { print("Type a command and press Enter. Type help to see what works here.", "pt-hint"); }
     fresh(); pr.textContent = prompt(); mark(); hello();
@@ -484,11 +627,8 @@
           if (st.clear) { out.textContent = ""; st.clear = false; }
           if (r.err.length) print(r.err.join("\n"), "pt-err");
           if (r.out) print(r.out.replace(/\n$/, ""), "pt-ans");
-          var x = { line: line, deleted: st.deleted, again: hist.indexOf(line) >= 0 && hist.length > 0, before: before, cwd: st.cwd, out: r.out, get: function (p) { return node(st.fs, LAB + "/" + p); } };
-          if (line && done < set.tasks.length && set.tasks[done][1](x)) {
-            done++;
-            if (done === set.tasks.length) print("All tasks done. Well done!", "pt-ok");
-          }
+          if (line) check({ line: line, deleted: st.deleted, again: hist.indexOf(line) >= 0 && hist.length > 0, before: before, cwd: st.cwd, out: r.out, vi: st.vi, ev: st.vi ? "open" : "" });
+          if (st.vi) { scr.hidden = true; ed.hidden = false; draw(); ed.focus({ preventScroll: true }); }
         }
         if (line) hist.push(line);
         pos = hist.length; mark(); pr.textContent = prompt(); scr.scrollTop = scr.scrollHeight;

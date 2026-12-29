@@ -21,11 +21,12 @@ WSL2 (Windows Subsystem for Linux) runs a real Linux system inside Windows 10 or
 
 3. Open **Ubuntu** from the Start menu. The first start takes a few minutes.
 4. Choose a user name and a password. This is a new account only for Ubuntu; it does not have to be the same as in Windows. Use lower-case English letters without spaces for the name, and remember the password.
-5. You now see a prompt like `mina@DESKTOP-AB12CD:~$`. Bring the system up to date by typing these two lines, one after the other.
+5. You now see a prompt like `mina@DESKTOP-AB12CD:~$`. Bring the system up to date and install the editor by typing these three lines, one after the other.
 
    ```bash
    sudo apt update
    sudo apt upgrade
+   sudo apt install vim
    ```
 
    `sudo` asks for the password you have just chosen. If the computer asks `Do you want to continue? [Y/n]`, press Enter to agree. This can take several minutes.
@@ -77,16 +78,16 @@ echo $SHELL
 
 The second command normally prints `/bin/bash`. If it prints something else, type `bash` at the start of each lab.
 
-The labs use `curl` and `nano`. If one of them is reported as `command not found`, install it. The command depends on the distribution.
+The labs use `curl` and `vi`. If one of them is reported as `command not found`, install it. The command depends on the distribution.
 
 | Distribution | Command |
 |---|---|
-| Ubuntu, Debian | `sudo apt install curl nano` |
-| Rocky Linux, AlmaLinux, Fedora | `sudo dnf install curl nano` |
+| Ubuntu, Debian | `sudo apt install curl vim` |
+| Rocky Linux, AlmaLinux, Fedora | `sudo dnf install curl vim` |
 
 ```{admonition} If other people use the same computer
 :class: warning
-On a shared machine you may not have administrator rights, and `sudo` will not work. Ask the administrator to install what is missing, or use `vi` instead of `nano`. Keep your files in your home directory.
+On a shared machine you may not have administrator rights, and `sudo` will not work. Ask the administrator to install what is missing. Keep your files in your home directory.
 ```
 
 If you use the Linux computer from another one over the network, connect with SSH first. [Lecture 8](notes/Note8.md) explains how.

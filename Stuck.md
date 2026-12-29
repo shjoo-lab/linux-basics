@@ -9,8 +9,11 @@ Getting stuck is normal. Nothing you did is likely to have damaged your computer
 | A line that starts with `>` | The command is not finished. Often a closing quote `"` is missing | Ctrl + C, then type it again |
 | No prompt at all | A command is still running, or it waits for input | Wait, or press Ctrl + C |
 | `(END)` or `:` at the bottom | You are in `less` or a manual page | `q` |
-| `^G Help  ^X Exit` at the bottom | You are in nano | Ctrl + X, then `N` to forget changes |
-| Many lines with `~` on the left | You are in vim | Esc, then type `:q!` and press Enter |
+| Many lines with `~` on the left | You are in vi | Esc, then type `:q!` and press Enter |
+| Letters do strange things in vi | You are in normal mode | Esc, then `u` to undo. Press `i` before you type |
+| `recording @...` at the bottom of vi | You pressed `q` by accident | Press `q` again |
+| `Found a swap file ...` | vi was closed without saving, or the file is open in another window | Close the other window, or press `q` and ask |
+| `^G Help  ^X Exit` at the bottom | Another editor, nano, was opened | Ctrl + X, then `N` |
 | `>>>` | You started Python | Type `exit()` and press Enter |
 | Typing shows nothing | A password is being asked. Nothing is shown while you type | Type it and press Enter |
 | The window is frozen | You pressed Ctrl + S by accident | Ctrl + Q |

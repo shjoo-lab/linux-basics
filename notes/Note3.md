@@ -57,7 +57,7 @@ No message: `a`, `a/b` and `a/b/c` were made.
 | Several empty files | `touch a.txt b.txt c.txt` |
 | A file with one line in it | `echo "Hello, Linux!" > notes.txt` |
 | Add a line at the end | `echo "Second line" >> notes.txt` |
-| A longer text | Open an editor: `nano notes.txt` (see below) |
+| A longer text | Open an editor: `vi notes.txt` (see below) |
 
 ```bash
 echo "Hello, Linux!" > notes.txt
@@ -180,42 +180,65 @@ rm *.log
 
 Made a mess? Type `reset` and everything is back. A real computer has no such command.
 
-## Edit a file
+## Edit a file with vi
 
-::::{tab-set}
-:::{tab-item} nano (start here)
-```bash
-nano notes.txt
-```
+`vi` is a text editor inside the terminal. You find it on nearly every Linux computer, so it is worth learning.
 
-```{figure} figures/n3_nano.png
+It feels strange at first for one reason: the same keys do different things in two modes.
+
+```{figure} figures/n3_vi.png
 :width: 100%
 
-nano fills the whole window. The text at the bottom is only a reminder of the keys.
+`i` lets you type. `Esc` brings you back. Everything else is done in normal mode.
 ```
+
+### Five steps are enough
+
+| Step | You type |
+|---|---|
+| 1. Open the file. It is made if it does not exist | `vi notes.txt` |
+| 2. Go to insert mode. `-- INSERT --` appears at the bottom | `i` |
+| 3. Write your text. Move with the arrow keys | |
+| 4. Go back to normal mode | Esc |
+| 5. Save and leave | `:wq` and Enter |
+
+```{admonition} Lost? Press Esc
+:class: important
+Esc always brings you to normal mode, and pressing it twice does no harm. From there, `:q!` and Enter leaves without saving.
+```
+
+### Practise vi here
+
+```{raw} html
+<div class="practice-terminal" data-set="vi"></div>
+<noscript>This exercise needs JavaScript. You can do the same steps in Lab 3.</noscript>
+```
+
+You need a real keyboard for this one; it does not work well on a phone.
+
+### Useful in normal mode
 
 | Key | What it does |
 |---|---|
-| Ctrl + O, Enter | Save |
-| Ctrl + X | Leave |
+| `o` | Start a new line below and type there |
+| `x` | Delete one character |
+| `dd` | Delete the whole line |
+| `yy`, then `p` | Copy the line, then paste it below |
+| `u` | Undo |
+| `gg`, `G` | Go to the first line, the last line |
+| `/word` and Enter | Search. `n` goes to the next match |
+| `:12` and Enter | Go to line 12. Handy when an error message names a line |
+| `:w` and Enter | Save without leaving |
 
-After Ctrl + O, nano asks for the file name. Press Enter to keep it.
+:::{dropdown} How do I paste a long text into vi?
+Press `i` **first**, then paste. Without `i`, vi takes your text for commands and does strange things. If that happens, press Esc and leave with `:q!`.
+
+If the pasted lines move further and further to the right, undo with Esc and `u`, type `:set paste` and Enter, then press `i` and paste again.
 :::
-:::{tab-item} vim (know how to escape)
-```bash
-vim notes.txt
-```
 
-| Key | What it does |
-|---|---|
-| `i` | Start typing |
-| Esc | Stop typing |
-| `:wq` Enter | Save and leave |
-| `:q!` Enter | Leave without saving |
-
-Vim is on nearly every server, and some programs open it without asking.
+:::{dropdown} vi or vim?
+Vim is an improved vi. On most computers `vi` opens Vim or a small version of it. If the arrow keys produce letters in insert mode, install the full version: `sudo apt install vim` on Ubuntu, `sudo dnf install vim` on Rocky Linux.
 :::
-::::
 
 ## Find, measure, pack
 
@@ -263,8 +286,12 @@ Only `run_01.log`. The `?` stands for exactly one character.
 `ls *.tmp`, to see exactly which files will go.
 :::
 
-:::{dropdown} 7. You are stuck in vim. How do you get out?
+:::{dropdown} 7. You are stuck in vi. How do you get out?
 Press Esc, type `:q!` and press Enter.
+:::
+
+:::{dropdown} 8. You opened a file with `vi`, typed "hello", and strange things happened. Why?
+You were in normal mode, where letters are commands. Press Esc, then `u` until everything is undone, or leave with `:q!`. Press `i` before you type.
 :::
 
 Next: [Lab 3](../labs/Lab3.md), organise a small project.

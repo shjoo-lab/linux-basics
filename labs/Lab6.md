@@ -35,17 +35,17 @@ structures/Si.xyz has 8 atoms
 
 ## A first script
 
-Make a directory for scripts and create a file with nano.
+Make a directory for scripts and create a file with `vi`.
 
 ```bash
 mkdir -p scripts
 ```
 
 ```bash
-nano scripts/energy.sh
+vi scripts/energy.sh
 ```
 
-Type the following, save and leave. For longer scripts you may copy with the button in the corner of the box and paste into nano.
+Press `i`, type the following, then press Esc and save with `:wq`. For longer scripts you may copy with the button in the corner of the box. Press `i` **before** you paste.
 
 ```bash
 #!/bin/bash
@@ -73,7 +73,7 @@ $ bash scripts/energy.sh results/si_5.45.log
 
 ## Checking the input
 
-What happens if you forget the argument? `grep` receives an empty file name and prints a confusing message. A good script checks its input and explains how to use it. Change the file to:
+What happens if you forget the argument? `grep` receives an empty file name and prints a confusing message. A good script checks its input and explains how to use it. Open the file again with `vi scripts/energy.sh` and add the new lines, so that it looks like this:
 
 ```bash
 #!/bin/bash

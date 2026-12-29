@@ -118,4 +118,4 @@ tar -czf work.tar.gz work
 
 ## Done?
 
-You are ready for [Stage 2](notes/Note8.md). Tell your instructor that you have finished, and ask for a server account.
+You are ready for [Stage 2](notes/Note8.md). Tell your instructor that you have finished, and ask for an account on the cluster.

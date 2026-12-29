@@ -26,6 +26,18 @@
 | `du -sh dir`, `df -h` | Size of a directory; free disk space |
 | `tar -czf a.tar.gz dir`, `tar -xzf a.tar.gz` | Pack; unpack |
 
+## vi
+
+| Key | What it does |
+|---|---|
+| `vi f` | Open or make a file |
+| `i`, Esc | Start typing; stop typing |
+| `:wq`, `:w`, `:q!` | Save and leave; save; leave without saving (then Enter) |
+| `o`, `x`, `dd`, `u` | New line below; delete a character; delete a line; undo |
+| `yy`, `p` | Copy a line; paste it |
+| `gg`, `G`, `:12` | First line; last line; line 12 |
+| `/word`, `n` | Search; next match |
+
 ## Text
 
 | Command | What it does |

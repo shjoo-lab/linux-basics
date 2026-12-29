@@ -41,16 +41,13 @@ parts:
     title: "Lab 7. Python Environments"
   - file: Challenge
     title: "Stage 1 Challenge"
-- caption: "Stage 2: A Remote Server"
+- caption: "Stage 2: The HPC Cluster"
   numbered: false
   chapters:
   - file: notes/Note8
     title: "8. Remote Access with SSH"
   - file: labs/Lab8
     title: "Lab 8. Remote Access with SSH"
-- caption: "Stage 3: A Cluster"
-  numbered: false
-  chapters:
   - file: notes/Note9
     title: "9. The Job Scheduler"
   - file: labs/Lab9

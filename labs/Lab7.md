@@ -123,7 +123,7 @@ The version may be newer on your computer. The second command builds the same ei
 
 In Lab 4 the lowest energy was at 5.45 Angstrom, but only because that was one of the seven values calculated. The true minimum lies between the points. A fit finds it.
 
-Create `fit.py` in `linux-lab` with nano. Copy the program with the button in the corner of the box and paste it. You do not have to understand every line; the aim is to run a program that needs packages.
+Create the program with `vi ~/linux-lab/fit.py`. Copy it with the button in the corner of the box, press `i` in vi, and paste. Then press Esc and save with `:wq`. If the lines are shifted to the right, see "How do I paste a long text into vi?" in [Lecture 3](../notes/Note3.md). You do not have to understand every line; the aim is to run a program that needs packages.
 
 ```python
 """Fit the energy curve of the silicon scan and plot it."""

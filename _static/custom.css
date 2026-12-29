@@ -34,3 +34,16 @@
 .permission-calculator input { width: 1.2rem; height: 1.2rem; }
 .permission-calculator .pc-out { font-size: 1.2rem; }
 .practice-terminal, .permission-calculator { margin-bottom: 1.2rem; }
+
+/* Practice vi */
+.pt-screen[hidden], .pt-vi[hidden] { display: none; }
+.pt-vi {
+  background: #14284b; color: #fff; border-radius: 6px; padding: .8rem 1rem; height: 19rem; overflow: hidden; cursor: text; outline: 0;
+  font: .85rem/1.55 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+.pt-vi:focus { box-shadow: 0 0 0 3px rgba(42, 110, 187, .45); }
+.pt-vi div { white-space: pre; }
+.pt-tilde { color: #7f93b8; }
+.pt-block { background: #fff; color: #14284b; }
+.pt-bar { box-shadow: -2px 0 0 #fff; }
+.pt-vi .pt-status { margin-top: .3rem; font-weight: 700; color: #f3c08f; }

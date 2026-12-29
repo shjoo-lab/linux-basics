@@ -46,8 +46,8 @@ cat best.txt
 ```text
 $ cd ~/linux-lab
 $ bash job.sh
-Start: Tue Dec 29 17:44:12 UTC 2026
-End: Tue Dec 29 17:44:42 UTC 2026
+Start: Tue Dec 29 18:22:18 UTC 2026
+End: Tue Dec 29 18:22:49 UTC 2026
 $ cat best.txt
 5.45 -43.36971
 ```
