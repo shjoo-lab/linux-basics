@@ -1,18 +1,19 @@
 # Syllabus
 
-Seven lectures, each paired with a hands-on lab. The labs can be done on Windows (WSL2), Mac or Linux.
+Eight lectures, each paired with a hands-on lab. The labs can be done on Windows (WSL2), Mac or Linux.
 
 ## Schedule
 
 | Lecture | Topics | Lab |
 |---|---|---|
-| 1. The Shell | What Linux is, GUI and CLI, terminal and shell, commands and options, directory tree, paths, getting help | Move around the file system |
-| 2. Working with Files | Create, view, copy, move and delete; wildcards; text editors; archives | Organise a project folder |
-| 3. Text and Pipes | Redirection, pipes, `grep`, `sort`, `cut`, `awk`, `sed` | Extract energies from output files |
-| 4. Permissions & Processes | Ownership, `chmod`, processes, environment variables, `PATH` | Control programs and set up your shell |
-| 5. Shell Scripts | Variables, arguments, loops, conditions, safe scripting | Automate a lattice-parameter scan |
-| 6. Python Environments | Miniforge, conda environments, `pip`, reproducible setups | Build an environment and fit an energy curve |
-| 7. Remote Servers | SSH, keys, file transfer, clusters, PBS jobs | Submit and monitor a job |
+| 1. Linux and the Terminal | What Linux is, GUI and CLI, terminal and shell, the prompt, parts of a command | First commands, errors and help |
+| 2. The File System | Users and home directories, the directory tree, `pwd`, `ls`, `cd`, paths | Move around the file system |
+| 3. Working with Files | Create, view, copy, move and delete; wildcards; text editors; archives | Organise a project folder |
+| 4. Text and Pipes | Redirection, pipes, `grep`, `sort`, `cut`, `awk`, `sed` | Extract energies from output files |
+| 5. Permissions & Processes | Ownership, `chmod`, processes, environment variables, `PATH` | Control programs and set up your shell |
+| 6. Shell Scripts | Variables, arguments, loops, conditions, safe scripting | Automate a lattice-parameter scan |
+| 7. Python Environments | Miniforge, conda environments, `pip`, reproducible setups | Build an environment and fit an energy curve |
+| 8. Remote Servers | SSH, keys, file transfer, clusters, PBS jobs | Submit and monitor a job |
 
 ## Learning outcomes
 
@@ -27,4 +28,4 @@ After the course you should be able to
 
 ## Choosing what you need
 
-Students who only need Linux for a course can stop after Lecture 6. Students who join a research group and will use a computing cluster should complete all seven.
+Students who only need Linux for a course can stop after Lecture 7. Students who join a research group and will use a computing cluster should complete all eight.

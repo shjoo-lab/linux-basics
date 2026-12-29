@@ -15,9 +15,11 @@
 | Command | What it does |
 |---|---|
 | `mkdir dir`, `mkdir -p a/b` | Make a directory; make nested directories |
+| `touch f`, `echo "text" > f` | Make an empty file; make a file with one line |
 | `cp a b`, `cp -r dir1 dir2` | Copy a file; copy a directory |
 | `mv a b` | Move or rename |
-| `rm file`, `rm -r dir` | Delete a file; delete a directory. **There is no undo** |
+| `rmdir dir` | Delete an empty directory |
+| `rm file`, `rm -r dir` | Delete a file; delete a directory with everything in it. **There is no undo** |
 | `cat f`, `less f` | Print a file; read it page by page (`q` quits) |
 | `head -n 5 f`, `tail -n 5 f`, `tail -f f` | First lines; last lines; follow a growing file |
 | `find . -name "*.log"` | Find files by name |
@@ -42,7 +44,7 @@
 
 | Command | What it does |
 |---|---|
-| `chmod +x f`, `chmod 750 f` | Make executable; set permissions exactly |
+| `chmod u+x f`, `chmod go-w f`, `chmod 750 f` | Let the owner run it; group and others may not change it; set permissions exactly |
 | `ps -u $USER`, `top` | List your processes; watch the system (`q` quits) |
 | `cmd &`, `jobs`, `fg`, `kill PID` | Run in the background; list; bring back; stop |
 | `echo $VAR`, `export VAR=value` | Show a variable; set it for programs you start |

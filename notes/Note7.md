@@ -1,171 +1,134 @@
-# Remote Servers
+# Python Environments
 
 ```{admonition} In this chapter
 :class: tip
-Use a powerful computer that is somewhere else: log in, send files, and run calculations.
+Give each project its own Python, so that installing something new never breaks something old.
 ```
 
-## The big picture
+## The problem
 
-```{figure} figures/n7_cluster.png
-:width: 90%
+::::{grid} 1 1 3 3
+:gutter: 2
 
-You connect to the login node and hand in a job. The scheduler decides where and when it runs.
-```
-
-| Part | What it is for |
-|---|---|
-| Login node | Editing files and submitting jobs. Everybody shares it |
-| Scheduler | Puts jobs in a queue and starts them. Ours is called PBS |
-| Compute node | Does the calculation |
-
-```{admonition} Never calculate on the login node
-:class: warning
-It slows down everybody who is logged in. Submit a job instead.
-```
-
-## Log in with SSH
-
-```bash
-ssh username@server.example.ac.kr
-```
-
-| Part | Meaning |
-|---|---|
-| `username` | Your account on the server |
-| `server.example.ac.kr` | Its address (this one is only an example) |
-| `-p 2222` | Add this if the server uses a special port |
-
-Nothing appears while you type your password. That is normal. Type `exit` to leave.
-
-:::{dropdown} It asks about a "fingerprint". What should I do?
-At the first connection, SSH shows the fingerprint of the server so that you can check it is the right one. Compare it with the one from your administrator, if you have it, and type `yes`.
-
-If a warning says later that the host key has **changed**, stop and ask the administrator. The server may have been reinstalled, but somebody could also be imitating it.
+:::{grid-item-card} Project A
+needs version 1 of a package
 :::
+:::{grid-item-card} Project B
+needs version 2 of the same package
+:::
+:::{grid-item-card} One Python for both
+Fix one project and the other breaks
+:::
+::::
 
-## Log in with a key
+## The solution: environments
 
-A key is safer than a password and saves typing.
+An environment is a separate box with its own Python and its own packages. You switch between boxes.
 
-```{figure} figures/n7_keys.png
+```{figure} figures/n6_envs.png
 :width: 85%
 
-A key pair has two halves. Only the public half goes to the server.
+`conda activate` chooses the box you work in.
 ```
 
-| Step | On your own computer |
-|---|---|
-| 1. Make a key pair | `ssh-keygen -t ed25519` |
-| 2. Copy the public half | `ssh-copy-id username@server.example.ac.kr` |
+If a box is broken, delete it and make a new one. Your own files are not inside it.
 
-Choose a passphrase when you are asked. It protects the key if your laptop is lost.
+## conda in five commands
 
-You can also give the server a short name in the file `~/.ssh/config`. After that, `ssh mylab` is enough.
-
-```text
-Host mylab
-    HostName server.example.ac.kr
-    User username
-```
-
-## Send and fetch files
-
-Run these on **your own computer**. The colon `:` marks the side that is on the server.
-
-| Task | Command |
-|---|---|
-| Send a file | `scp input.txt mylab:project/` |
-| Fetch a file | `scp mylab:project/output.log .` |
-| Send a directory | `scp -r structures mylab:project/` |
-| Fetch only what is new | `rsync -av mylab:project/results/ results/` |
-
-Add `-n` to `rsync` to see what it would do without doing it.
-
-## Write a job script
-
-A job script is a shell script with a few extra lines that tell PBS what you need.
-
-```bash
-#!/bin/bash
-#PBS -N si_test
-#PBS -l select=1:ncpus=4:mem=8gb
-#PBS -l walltime=01:00:00
-#PBS -j oe
-
-cd "$PBS_O_WORKDIR"
-./my_program > output.log
-```
-
-| Line | Tells PBS |
-|---|---|
-| `-N si_test` | The name of the job |
-| `select=1:ncpus=4:mem=8gb` | I need 4 cores and 8 GB of memory |
-| `walltime=01:00:00` | It takes at most one hour |
-| `-j oe` | Put output and errors in one file |
-| `cd "$PBS_O_WORKDIR"` | Go to the directory where I submitted the job |
-
-Forgetting the `cd` line is a classic mistake. The job then starts in your home directory and does not find its files.
-
-:::{dropdown} How much should I ask for?
-Run a short test first. If it takes 40 minutes and 5 GB, ask for one hour and 8 GB.
-
-Too little: the scheduler may stop your job before it is finished. Far too much: you wait longer, and others cannot use what you blocked.
-:::
-
-:::{dropdown} My program needs a conda environment
-Activate it in the job script, before the program starts:
-
-```bash
-source ~/miniforge3/etc/profile.d/conda.sh
-conda activate materials
-```
-:::
-
-:::{dropdown} My cluster does not accept these lines
-Clusters differ. `select=` is used by OpenPBS and PBS Professional. Older Torque systems write `-l nodes=1:ppn=4`, and some clusters also need a queue name with `-q`. Slurm is a different scheduler with its own commands. Ask for an example script that works on your cluster.
-:::
-
-## Run it
+conda makes the boxes and fills them. It does not need `sudo`, so it also works on a server. We install it with [Miniforge](https://github.com/conda-forge/miniforge) in Lab 7.
 
 | Step | Command |
 |---|---|
-| Submit | `qsub job.sh` |
-| How is it doing? | `qstat -u $USER` |
-| Watch the output | `tail -f output.log` (Ctrl + C to stop watching) |
-| Cancel | `qdel` and the job ID |
+| 1. Make a box | `conda create -n materials python=3.12 numpy ase` |
+| 2. Go in | `conda activate materials` |
+| 3. Add a package | `conda install pandas` |
+| 4. See what is inside | `conda list` |
+| 5. Go out | `conda deactivate` |
 
-`qstat` shows one letter for the state:
+The prompt shows which box you are in:
 
-| `Q` | `R` | `H` | `E` |
-|---|---|---|---|
-| waiting | running | held | ending |
+```text
+(materials) student@laptop:~$
+```
 
-If a job ends at once, read the file whose name ends in `.o` and the job number, for example `si_test.o1234`. The error message is usually there.
+```{admonition} Leave base alone
+:class: warning
+The box called `base` contains conda itself. Do not install your packages there. If `base` breaks, everything breaks.
+```
 
-## Be a good neighbour
+## "No module named ase", but I installed it!
 
-- Test small first, then submit the big set.
-- Ask only for what you need.
-- Delete files you no longer need, and copy important results somewhere else. The server is not a backup.
-- When you ask for help, send the job ID, the script and the exact error message.
+You are probably in the wrong box. Ask which Python you are using:
+
+```bash
+which python
+```
+
+| Answer contains | Meaning |
+|---|---|
+| `envs/materials` | Right box |
+| `/usr/bin` | No box is active. Run `conda activate materials` |
+
+## conda or pip?
+
+| | conda | pip |
+|---|---|---|
+| Installs | Python packages and other programs | Python packages only |
+| Use it | first | for what conda does not have |
+| Command | `conda install name` | `python -m pip install name` |
+
+Always activate your environment before you use pip, and never use `sudo pip`.
+
+:::{dropdown} What does "externally-managed-environment" mean?
+You tried to install a package into the Python that belongs to the Linux system. Ubuntu refuses, because this could damage the system. Activate an environment and try again.
+:::
+
+:::{dropdown} I have heard of Anaconda, Miniconda and venv
+Anaconda and Miniconda use the same `conda` commands, but by default they download from Anaconda's own collection, whose terms of use restrict some organisations. Miniforge uses the free community collection, conda-forge. Install only one of them.
+
+venv is a smaller tool built into Python. It works with pip only: `python3 -m venv myenv`, then `source myenv/bin/activate`.
+:::
+
+## Share your setup
+
+Write down what is in the box:
+
+```bash
+conda env export --from-history > environment.yml
+```
+
+Build the same box again, here or on another computer:
+
+```bash
+conda env create -f environment.yml
+```
+
+The file lists the packages you asked for. Send it to a friend, or use it to build the same environment on a server. Packages installed with pip are not in this short list, so add them by hand. For a publication, also save the full list with exact versions: leave out `--from-history`.
+
+## On a server
+
+| Remember | How |
+|---|---|
+| Is conda already there? | Ask, or try `module avail` |
+| Environments are big | Check with `du -sh ~/miniforge3`, clean with `conda clean --all` |
+| A job does not know your environment | Activate it inside the job script ([Lecture 8](Note8.md)) |
 
 ## Quick check
 
-:::{dropdown} 1. Which key goes to the server?
-The public one, `id_ed25519.pub`. The private key never leaves your computer.
+:::{dropdown} 1. Why not one environment for everything?
+Projects need different versions, and one installation can break another project.
 :::
 
-:::{dropdown} 2. You want to download a result. Where do you run `scp`?
-On your own computer, not on the server.
+:::{dropdown} 2. How do you see which environment is active?
+Look at the start of the prompt, or run `which python`.
 :::
 
-:::{dropdown} 3. A job stops at once: "No such file or directory". The file exists. What is missing?
-Probably `cd "$PBS_O_WORKDIR"`.
+:::{dropdown} 3. You need NumPy and a package that only pip has. What is the order?
+Activate the environment, install NumPy with conda, then the other package with `python -m pip install`.
 :::
 
-:::{dropdown} 4. What happens when a job reaches its walltime?
-The scheduler stops it, finished or not.
+:::{dropdown} 4. Your environment is broken. What do you do?
+Delete it with `conda env remove -n name` and build it again. Your files are safe.
 :::
 
-Next: [Lab 7](../labs/Lab7.md), submit your first job.
+Next: [Lab 7](../labs/Lab7.md), build an environment and fit an energy curve.

@@ -1,316 +1,281 @@
-# Lab 3. Text and Pipes
+# Lab 3. Working with Files
 
-In this lab you search a small materials table and collect energies from simulation output without copying a single number by hand.
+In this lab you read, copy, move and delete files, and build a tidy project folder.
 
 ## Learning objectives
 
-- Redirect output to files
-- Join commands with pipes
-- Search with `grep`, and handle columns with `sort`, `cut` and `awk`
-- Extract results from many output files at once
+- Read text files with `cat`, `less`, `head` and `tail`
+- Create, copy, move and delete files safely
+- Use wildcards to act on many files
+- Edit a file in the terminal, and pack a directory
 
-## The table
-
-The file `data/materials.csv` lists approximate band gaps and densities. The columns are separated by commas.
+## Reading files
 
 ```bash
 cd ~/linux-lab
-head -n 4 data/materials.csv
-wc -l data/materials.csv
+cat README.txt
 ```
 
 ```text
-formula,band_gap_eV,density_g_cm3,structure
-Si,1.12,2.33,diamond
-Ge,0.66,5.32,diamond
-C,5.47,3.52,diamond
-16 data/materials.csv
+Practice files for the Linux Basics course
+
+structures/  small crystal structures in XYZ format
+results/     output of a lattice-parameter scan for silicon
+data/        a table of semiconductors and insulators
+
+The files in results/ are synthetic. They imitate the output of a
+simulation code so that you can practise on them. Do not use the
+energies for research. The values in data/ are approximate.
 ```
 
-There are 16 lines: one header and 15 materials.
+The note about synthetic data is important: the energies in this folder are made up for practice.
 
-## Searching with grep
+A structure file in XYZ format is also plain text. The first line is the number of atoms, the second a comment, and then follows one line per atom with its coordinates in Angstrom.
 
 ```bash
-grep wurtzite data/materials.csv
-grep -c zincblende data/materials.csv
-grep -v diamond data/materials.csv | head -n 3
+cat structures/NaCl.xyz
 ```
 
 ```text
-GaN,3.40,6.15,wurtzite
-AlN,6.20,3.26,wurtzite
-ZnO,3.30,5.61,wurtzite
-CdS,2.42,4.82,wurtzite
-4
-formula,band_gap_eV,density_g_cm3,structure
-GaAs,1.42,5.32,zincblende
-InP,1.34,4.81,zincblende
+8
+Sodium chloride, rock salt structure, a = 5.640 Angstrom
+Na    0.0000    0.0000    0.0000
+Na    0.0000    2.8200    2.8200
+Na    2.8200    0.0000    2.8200
+Na    2.8200    2.8200    0.0000
+Cl    2.8200    0.0000    0.0000
+Cl    2.8200    2.8200    2.8200
+Cl    0.0000    0.0000    2.8200
+Cl    0.0000    2.8200    0.0000
 ```
 
-The option `-c` counts, and `-v` shows the lines that do not match.
-
-Patterns can match more than you intend. Compare these two:
+For output files, the end is usually the most interesting part.
 
 ```bash
-grep "Si" data/materials.csv
-grep "^Si," data/materials.csv
-```
-
-```text
-Si,1.12,2.33,diamond
-SiC,2.36,3.21,zincblende
-Si,1.12,2.33,diamond
-```
-
-The first also finds silicon carbide. In the second, `^` ties the pattern to the start of the line and the comma marks the end of the formula.
-
-## Building a pipeline
-
-Which wurtzite material has the smallest band gap? Build the answer one step at a time and look at the output after each step.
-
-```bash
-grep wurtzite data/materials.csv | sort -t, -k2,2n
-grep wurtzite data/materials.csv | sort -t, -k2,2n | head -n 1
-```
-
-```text
-CdS,2.42,4.82,wurtzite
-ZnO,3.30,5.61,wurtzite
-GaN,3.40,6.15,wurtzite
-AlN,6.20,3.26,wurtzite
-CdS,2.42,4.82,wurtzite
-```
-
-`-t,` sets the comma as separator and `-k2,2n` sorts by column 2 as a number.
-
-How many materials have each structure? Cut out column 4, sort it, and count equal neighbours.
-
-```bash
-tail -n +2 data/materials.csv | cut -d, -f4 | sort | uniq -c
-```
-
-```text
-      3 diamond
-      1 perovskite
-      2 rocksalt
-      1 rutile
-      4 wurtzite
-      4 zincblende
-```
-
-`tail -n +2` means "from line 2 to the end", which removes the header.
-
-## Conditions with awk
-
-```bash
-awk -F, 'NR > 1 && $2 < 1.5 {print $1, $2}' data/materials.csv
-```
-
-```text
-Si 1.12
-Ge 0.66
-GaAs 1.42
-InP 1.34
-```
-
-This prints the formula and band gap of all materials with a gap below 1.5 eV. `NR > 1` skips the header.
-
-## Extracting energies
-
-Now the task you will meet most often in research. Look at one output file.
-
-```bash
-cat results/si_5.45.log
+head -n 3 results/si_5.40.log
+tail -n 2 results/si_5.40.log
 ```
 
 ```text
 Synthetic SCF output for teaching
 System: Si  Atoms: 8
-Lattice parameter: 5.45 Angstrom
-
-SCF cycle  1  E = -43.03954 eV  dE = 3.30e-01
-SCF cycle  2  E = -43.31233 eV  dE = 5.74e-02
-SCF cycle  3  E = -43.35974 eV  dE = 9.97e-03
-SCF cycle  4  E = -43.36797 eV  dE = 1.73e-03
-SCF cycle  5  E = -43.36941 eV  dE = 3.01e-04
-SCF cycle  6  E = -43.36966 eV  dE = 5.23e-05
-SCF cycle  7  E = -43.36970 eV  dE = 9.09e-06
-
-Total energy = -43.36971 eV
+Lattice parameter: 5.40 Angstrom
+Total energy = -43.35900 eV
 Status: CONVERGED
 ```
 
-First check whether all calculations have converged. This should always come before you use the numbers.
+Open the same file with `less results/si_5.40.log`, look around, and press `q` to leave.
+
+## Creating and copying
+
+Make a directory for your own work so that the original files stay untouched.
 
 ```bash
-grep "Status" results/*.log
+mkdir -p project/input project/output
+cp structures/Si.xyz project/input
+cp structures/NaCl.xyz project/input/salt.xyz
+ls project/input
 ```
 
 ```text
-results/si_5.30.log:Status: CONVERGED
-results/si_5.35.log:Status: CONVERGED
-results/si_5.40.log:Status: CONVERGED
-results/si_5.45.log:Status: CONVERGED
-results/si_5.50.log:Status: CONVERGED
-results/si_5.55.log:Status: CONVERGED
-results/si_5.60.log:Status: NOT CONVERGED
+Si.xyz  salt.xyz
 ```
 
-One file did not converge. The energy in it must not be used.
+In the first copy the target is a directory, so the file keeps its name. In the second the target is a new name.
 
-`grep -l` prints only the names of matching files. Collect the energies of the converged runs:
+## Moving and renaming
 
 ```bash
-grep "Total energy" $(grep -l "Status: CONVERGED" results/*.log)
+cd project/input
+mv salt.xyz NaCl.xyz
+mkdir old
+mv NaCl.xyz old
+ls
+ls old
 ```
 
 ```text
-results/si_5.30.log:Total energy = -43.28507 eV
-results/si_5.35.log:Total energy = -43.33144 eV
-results/si_5.40.log:Total energy = -43.35900 eV
-results/si_5.45.log:Total energy = -43.36971 eV
-results/si_5.50.log:Total energy = -43.36553 eV
-results/si_5.55.log:Total energy = -43.34841 eV
+Si.xyz  old
+NaCl.xyz
 ```
 
-The part in `$( )` runs first, and its output becomes the list of files.
+## Wildcards
 
-Now make a clean table with the lattice parameter and energy. `awk` remembers the lattice parameter when it reads that line, and prints both values when it reaches the energy.
+Go back to the practice folder. First look at what a pattern matches, then use it.
 
 ```bash
-awk '/Lattice parameter/ {a = $3} /Total energy/ {print a, $4}' $(grep -l "Status: CONVERGED" results/*.log) > energies.txt
-cat energies.txt
+cd ~/linux-lab
+ls results/si_5.3*.log
+ls results/si_5.?5.log
+ls structures/[A-M]*.xyz
 ```
 
 ```text
-5.30 -43.28507
-5.35 -43.33144
-5.40 -43.35900
-5.45 -43.36971
-5.50 -43.36553
-5.55 -43.34841
+results/si_5.30.log  results/si_5.35.log
+results/si_5.35.log  results/si_5.45.log  results/si_5.55.log
+structures/GaAs.xyz  structures/MgO.xyz
 ```
 
-Sort by energy to find the most stable lattice parameter. The most negative number comes first.
+Now copy all log files in one step.
 
 ```bash
-sort -k2,2n energies.txt | head -n 1
+cp results/*.log project/output
+ls project/output
 ```
 
 ```text
-5.45 -43.36971
+si_5.30.log  si_5.40.log  si_5.50.log  si_5.60.log
+si_5.35.log  si_5.45.log  si_5.55.log
 ```
 
-Seven files are quick to read by eye. The same commands work for seven thousand.
+## Deleting
 
-## Replacing text with sed
-
-Make a comma-separated version of the table for a spreadsheet.
+```{admonition} No undo
+:class: warning
+Files deleted with `rm` are gone. Run `ls` with the same pattern first.
+```
 
 ```bash
-sed 's/ /,/' energies.txt > energies.csv
-head -n 2 energies.csv
+cd project/output
+ls si_5.5*.log
+rm si_5.5*.log
+ls
 ```
 
 ```text
-5.30,-43.28507
-5.35,-43.33144
+si_5.50.log  si_5.55.log
+si_5.30.log  si_5.35.log  si_5.40.log  si_5.45.log  si_5.60.log
 ```
 
-## Errors have their own stream
+To delete a directory with everything in it, add `-r`.
 
 ```bash
-ls data nowhere > list.txt
-cat list.txt
-ls data nowhere > list.txt 2> errors.txt
-cat errors.txt
+cd ~/linux-lab/project
+rm -r input/old
+ls input
 ```
 
 ```text
-ls: cannot access 'nowhere': No such file or directory
-data:
-materials.csv
-ls: cannot access 'nowhere': No such file or directory
+Si.xyz
 ```
 
-In the first command the error message still appeared on the screen, because `>` redirects only standard output.
+## Editing with nano
+
+Create a file that describes your project.
+
+```bash
+nano README.txt
+```
+
+Type a few lines, for example:
+
+```text
+Silicon lattice-parameter scan
+Author: your name
+input/   structure file
+output/  log files
+```
+
+Press Ctrl + O and Enter to save, then Ctrl + X to leave. Check the result.
+
+```bash
+cat README.txt
+```
+
+```text
+Silicon lattice-parameter scan
+Author: your name
+input/   structure file
+output/  log files
+```
+
+## Finding and packing
+
+`find` searches through all subdirectories.
+
+```bash
+cd ~/linux-lab
+find . -name "Si.xyz"
+```
+
+```text
+./structures/Si.xyz
+./project/input/Si.xyz
+```
+
+Pack the project into one compressed file and list its contents without unpacking it.
+
+```bash
+tar -czf project.tar.gz project
+tar -tzf project.tar.gz
+```
+
+```text
+project/
+project/input/
+project/input/Si.xyz
+project/README.txt
+project/output/
+project/output/si_5.30.log
+project/output/si_5.45.log
+project/output/si_5.40.log
+project/output/si_5.60.log
+project/output/si_5.35.log
+```
+
+The order of the list may differ on your computer.
 
 ## Exercises
 
-1. Which material in the table has the highest density? Print only its line.
-2. List the formulas of all oxides, that is, formulas that contain the letter O. Why does a plain `grep O` work here, and when would it fail?
-3. Use `awk` to calculate the average band gap of the wurtzite materials.
-4. How many SCF cycles did each calculation need? Use `grep -c`.
-5. Write the names of files that did not converge to `failed.txt`.
+1. Make a directory `backup` in `linux-lab` and copy the whole `structures` directory into it with one command.
+2. In the copy, rename `Si.xyz` to `silicon.xyz`.
+3. Write a pattern that matches `si_5.40.log`, `si_5.45.log` and no other file in `results`. Test it with `ls`.
+4. Show only line 3 of `results/si_5.50.log`. Hint: `head` and `tail` can be joined with `|`, which is the subject of the next lecture.
+5. Delete `backup` again.
 
 ````{dropdown} Solutions
-Exercise 1:
+Exercises 1 and 2:
 
 ```bash
-tail -n +2 data/materials.csv | sort -t, -k3,3nr | head -n 1
+cd ~/linux-lab
+mkdir backup
+cp -r structures backup
+mv backup/structures/Si.xyz backup/structures/silicon.xyz
+ls backup/structures
 ```
 
 ```text
-GaN,3.40,6.15,wurtzite
+GaAs.xyz  MgO.xyz  NaCl.xyz  silicon.xyz
 ```
-
-Exercise 2:
-
-```bash
-cut -d, -f1 data/materials.csv | grep O
-```
-
-```text
-ZnO
-MgO
-TiO2
-SrTiO3
-```
-
-The pattern would also match other elements that begin with a capital O, such as Os. Cutting out column 1 first avoids matches in other columns.
 
 Exercise 3:
 
 ```bash
-awk -F, '$4 == "wurtzite" {sum += $2; n++} END {print sum/n}' data/materials.csv
+ls results/si_5.4*.log
 ```
 
 ```text
-3.83
+results/si_5.40.log  results/si_5.45.log
 ```
 
 Exercise 4:
 
 ```bash
-grep -c "SCF cycle " results/*.log
+head -n 3 results/si_5.50.log | tail -n 1
 ```
 
 ```text
-results/si_5.30.log:7
-results/si_5.35.log:7
-results/si_5.40.log:7
-results/si_5.45.log:7
-results/si_5.50.log:7
-results/si_5.55.log:7
-results/si_5.60.log:12
+Lattice parameter: 5.50 Angstrom
 ```
-
-The unconverged run stopped at the maximum of 12 cycles. That is why its file is the largest.
 
 Exercise 5:
 
 ```bash
-grep -l "NOT CONVERGED" results/*.log > failed.txt
-cat failed.txt
-```
-
-```text
-results/si_5.60.log
+rm -r backup
 ```
 ````
 
 ## Dive deeper
 
-- [Pipes and Filters (Software Carpentry)](https://swcarpentry.github.io/shell-novice/04-pipefilter.html)
-- [regex101](https://regex101.com): test regular expressions with explanations
+- [Working With Files and Directories (Software Carpentry)](https://swcarpentry.github.io/shell-novice/03-create.html)
+- Type `vimtutor` in the terminal for a 30-minute interactive introduction to vim

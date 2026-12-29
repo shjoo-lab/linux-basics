@@ -1,273 +1,294 @@
-# Lab 6. Python Environments
+# Lab 6. Shell Scripts
 
-In this lab you install conda, build an environment for materials science, and use it to find the equilibrium lattice parameter from the silicon scan.
+In this lab you write a script that prepares a set of calculations and another that collects the results.
 
 ## Learning objectives
 
-- Install Miniforge in your home directory
-- Create, activate and inspect an environment
-- Run a Python script with the right packages
-- Save an environment to a file
+- Write and run a shell script
+- Use variables, arguments, loops and conditions
+- Test a loop safely before it changes anything
+- Automate a complete lattice-parameter scan
 
-The downloads need a good internet connection and about 3 GB of free disk space.
+## Loops on the command line
 
-## Do you already have conda?
-
-```bash
-conda --version
-```
-
-If this prints a version number, conda is already installed. Do not install it a second time; go straight to the section "Creating an environment". If it prints `command not found`, continue here.
-
-On a server, ask first whether conda is already provided, for example through `module avail`, and whether you may install it in your home directory.
-
-## Installing Miniforge
-
-Download the installer. The parts in `$( )` insert the name of your system, so the same command works on Linux and Mac.
-
-```bash
-cd ~
-curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
-bash Miniforge3-$(uname)-$(uname -m).sh
-```
-
-The installer asks some questions:
-
-1. Press Enter to read the licence, move to the end with the space bar, and type `yes`.
-2. Press Enter to accept the suggested location, `miniforge3` in your home directory.
-3. Answer `yes` when it asks whether to initialise your shell.
-
-Close the terminal and open a new one. The prompt now begins with `(base)`. You can delete the installer with `rm ~/Miniforge3-*.sh`.
-
-```{admonition} If conda is not found in the new terminal
-:class: tip
-Linux and WSL2: run `~/miniforge3/bin/conda init bash`. Mac: run `~/miniforge3/bin/conda init zsh`. Then open a new terminal. On a Mac, stay in the normal zsh shell for this lab and do not type `bash` first.
-```
-
-If you do not want `base` to be active in every new terminal, switch this off:
-
-```bash
-conda config --set auto_activate false
-```
-
-## Creating an environment
-
-```bash
-conda create -n materials python=3.12 numpy matplotlib ase
-```
-
-conda lists what it will install and waits. Press Enter to agree. This takes a few minutes. Then activate the environment.
-
-```bash
-conda activate materials
-```
-
-The prompt changes to `(materials)`. Check which Python you are using now, and compare it with the system Python.
-
-```bash
-which python
-python --version
-conda deactivate
-which python3
-conda activate materials
-```
-
-```text
-/home/student/miniforge3/envs/materials/bin/python
-Python 3.12.16
-/usr/local/bin/python3
-```
-
-Your paths will differ, but the first must contain `envs/materials`. The last line switches the environment on again.
-
-```bash
-conda env list
-```
-
-```text
-
-# conda environments:
-#
-# * -> active
-# + -> frozen
-base                     /home/student/miniforge3
-materials            *   /home/student/miniforge3/envs/materials
-```
-
-The star marks the active environment.
-
-## Testing the packages
-
-`python -c` runs one line of Python.
-
-```bash
-python -c "import numpy, ase; print('ASE', ase.__version__)"
-python -c "from ase.build import bulk; print(bulk('Si', cubic=True))"
-```
-
-```text
-ASE 3.30.0
-Atoms(symbols='Si8', pbc=True, cell=[5.43, 5.43, 5.43])
-```
-
-The version may be newer on your computer. The second command builds the same eight-atom silicon cell that the practice files describe.
-
-## A real task
-
-In Lab 3 the lowest energy was at 5.45 Angstrom, but only because that was one of the seven values calculated. The true minimum lies between the points. A fit finds it.
-
-Create `fit.py` in `linux-lab` with nano:
-
-```python
-"""Fit the energy curve of the silicon scan and plot it."""
-import glob
-
-import matplotlib
-matplotlib.use("Agg")  # draw to a file, no window needed
-import matplotlib.pyplot as plt
-import numpy as np
-
-a, energy = [], []
-for name in sorted(glob.glob("results/*.log")):
-    text = open(name).read()
-    if "NOT CONVERGED" in text:
-        print("Skipped", name)
-        continue
-    for line in text.splitlines():
-        if line.startswith("Lattice parameter"):
-            a.append(float(line.split()[2]))
-        if line.startswith("Total energy"):
-            energy.append(float(line.split()[3]))
-
-a = np.array(a)
-energy = np.array(energy)
-
-x = a - a.mean()  # centring the data makes the fit more stable
-curve = np.poly1d(np.polyfit(x, energy, 3))
-fine = np.linspace(x.min(), x.max(), 1001)
-best = fine[np.argmin(curve(fine))] + a.mean()
-print(f"Lowest calculated point: {a[np.argmin(energy)]:.2f} Angstrom")
-print(f"Minimum of the fit:      {best:.3f} Angstrom")
-
-plt.plot(a, energy, "o", label="calculated")
-plt.plot(fine + a.mean(), curve(fine), label="cubic fit")
-plt.xlabel("Lattice parameter (Angstrom)")
-plt.ylabel("Energy (eV)")
-plt.legend()
-plt.savefig("fit.png", dpi=150)
-```
+You can type a loop directly in the terminal. After the first line the prompt changes to `>` until you type `done`.
 
 ```bash
 cd ~/linux-lab
-python fit.py
+for f in structures/*.xyz
+do
+    echo "$f has $(head -n 1 "$f") atoms"
+done
 ```
 
 ```text
-Skipped results/si_5.60.log
-Lowest calculated point: 5.45 Angstrom
-Minimum of the fit:      5.460 Angstrom
+structures/GaAs.xyz has 8 atoms
+structures/MgO.xyz has 8 atoms
+structures/NaCl.xyz has 8 atoms
+structures/Si.xyz has 8 atoms
 ```
 
-Look at the plot. On WSL2 run `explorer.exe fit.png`, on a Mac `open fit.png`. If you work on a server, copy the plot first. Run this in a terminal on your own computer, then open the file there:
+## A first script
+
+Make a directory for scripts and create a file with nano.
 
 ```bash
-scp username@server.example.ac.kr:linux-lab/fit.png .
+mkdir -p scripts
 ```
-
-```{figure} figures/fit.png
-:width: 65%
-
-The plot written by `fit.py`. The data are synthetic.
-```
-
-The line `matplotlib.use("Agg")` matters on servers. They have no screen, so a script that tries to open a window would fail.
-
-## Seeing an environment fail
-
-Leave the environment and run the script with the system Python.
 
 ```bash
-conda deactivate
-python3 fit.py
+nano scripts/energy.sh
 ```
 
-Unless NumPy and Matplotlib happen to be installed there, you get a `ModuleNotFoundError`. You will meet this message often, and the first thing to check is the environment. Activate it again before you continue.
+Type the following, save and leave:
 
 ```bash
-conda activate materials
+#!/bin/bash
+# Print the total energy from one output file
+# Usage: bash energy.sh FILE
+
+grep "Total energy" "$1" | awk '{print $4}'
 ```
 
-## Saving the environment
+Run it on two different files.
 
 ```bash
-conda env export --from-history > environment.yml
-cat environment.yml
+bash scripts/energy.sh results/si_5.40.log
+bash scripts/energy.sh results/si_5.45.log
 ```
 
 ```text
-name: materials
-channels:
-  - conda-forge
-dependencies:
-  - python=3.12
-  - numpy
-  - ase
-  - matplotlib
-prefix: /home/student/miniforge3/envs/materials
+-43.35900
+-43.36971
 ```
 
-The file lists only what you asked for. The last line, `prefix`, is the location on your computer. It is not needed and can be deleted before you share the file.
+`$1` is replaced by the first word after the script name.
 
-Another person, or you on the server, can now build the same environment with one command:
+## Checking the input
+
+What happens if you forget the argument? `grep` receives an empty file name and prints a confusing message. A good script checks its input and explains how to use it. Change the file to:
 
 ```bash
-conda env create -f environment.yml
+#!/bin/bash
+# Print the total energy from one output file
+# Usage: bash energy.sh FILE
+set -euo pipefail
+
+if [ $# -ne 1 ]
+then
+    echo "Usage: bash energy.sh FILE"
+    exit 1
+fi
+
+grep "Total energy" "$1" | awk '{print $4}'
 ```
+
+```bash
+bash scripts/energy.sh
+bash scripts/energy.sh results/si_5.50.log
+```
+
+```text
+Usage: bash energy.sh FILE
+-43.36553
+```
+
+`$#` is the number of arguments, and `exit 1` ends the script and reports a failure.
+
+## Test before you change
+
+Suppose you want a copy of each log file with a new ending. Put `echo` in front of the command first.
+
+```bash
+mkdir -p copies
+for f in results/si_5.3*.log
+do
+    echo cp "$f" "copies/$(basename "$f" .log).txt"
+done
+```
+
+```text
+cp results/si_5.30.log copies/si_5.30.txt
+cp results/si_5.35.log copies/si_5.35.txt
+```
+
+`basename` removes the directory and, if you give it, the ending. The printed commands look right, so remove `echo` and run the loop again.
+
+```bash
+for f in results/si_5.3*.log
+do
+    cp "$f" "copies/$(basename "$f" .log).txt"
+done
+ls copies
+```
+
+```text
+si_5.30.txt  si_5.35.txt
+```
+
+## Preparing a scan
+
+To find the equilibrium lattice parameter of silicon, you calculate the energy at several values. Each calculation needs its own directory and input file. The input format below is invented for this exercise, but real codes work in the same way.
+
+Create a template in which the word `LATTICE` marks the place to be filled in:
+
+```text
+system    Si
+lattice   LATTICE
+kpoints   8 8 8
+cutoff    500
+```
+
+Save it as `template.in` in `linux-lab`. Then write `scripts/prepare.sh`:
+
+```bash
+#!/bin/bash
+# Create one directory and input file for each lattice parameter
+set -euo pipefail
+
+for a in 5.30 5.35 5.40 5.45 5.50 5.55 5.60
+do
+    dir="scan/a_$a"
+    mkdir -p "$dir"
+    sed "s/LATTICE/$a/" template.in > "$dir/si.in"
+    echo "Created $dir/si.in"
+done
+```
+
+```bash
+bash scripts/prepare.sh
+cat scan/a_5.45/si.in
+```
+
+```text
+Created scan/a_5.30/si.in
+Created scan/a_5.35/si.in
+Created scan/a_5.40/si.in
+Created scan/a_5.45/si.in
+Created scan/a_5.50/si.in
+Created scan/a_5.55/si.in
+Created scan/a_5.60/si.in
+system    Si
+lattice   5.45
+kpoints   8 8 8
+cutoff    500
+```
+
+The `sed` command uses double quotes, so that `$a` is replaced by its value.
+
+## Collecting the results
+
+The last script reads all output files, skips unconverged ones, and writes a table. Save it as `scripts/collect.sh`:
+
+```bash
+#!/bin/bash
+# Collect energies of converged calculations
+# Usage: bash collect.sh OUTPUT_FILE LOG_FILES...
+set -euo pipefail
+
+if [ $# -lt 2 ]
+then
+    echo "Usage: bash collect.sh OUTPUT_FILE LOG_FILES..."
+    exit 1
+fi
+
+out="$1"
+shift
+
+echo "lattice_A,energy_eV" > "$out"
+for f in "$@"
+do
+    if grep -q "Status: CONVERGED" "$f"
+    then
+        a=$(awk '/Lattice parameter/ {print $3}' "$f")
+        e=$(awk '/Total energy/ {print $4}' "$f")
+        echo "$a,$e" >> "$out"
+    else
+        echo "Skipped $f: not converged"
+    fi
+done
+```
+
+`shift` removes the first argument from the list, so that `"$@"` then contains only the log files.
+
+```bash
+bash scripts/collect.sh scan.csv results/*.log
+cat scan.csv
+```
+
+```text
+Skipped results/si_5.60.log: not converged
+lattice_A,energy_eV
+5.30,-43.28507
+5.35,-43.33144
+5.40,-43.35900
+5.45,-43.36971
+5.50,-43.36553
+5.55,-43.34841
+```
+
+The first argument is the output file. Be careful: if you forget it, the script would use your first log file as the output and overwrite it. This is why a script should not take risks with original data. Exercise 3 adds a protection.
 
 ## Exercises
 
-1. Install pandas into `materials`. Then print the average band gap for each structure in `data/materials.csv` with a short Python command or script.
-2. Create a second environment called `test` with Python 3.11 only. Show that `python --version` differs between the two, then delete `test`.
-3. Use `conda list` and a pipe to count how many packages `materials` contains. Why are there many more than you asked for?
-4. Find out how much disk space your Miniforge installation uses.
+1. Write a script `atoms.sh` that takes any number of XYZ files as arguments and prints the name and number of atoms of each.
+2. Extend `prepare.sh` so that it does not overwrite an input file that already exists, but prints a message instead.
+3. Change `collect.sh` so that it stops with a message if the output file already exists. Why does this protect your log files?
+4. Run `bash -x scripts/energy.sh results/si_5.40.log`. What do the lines that start with `+` show?
 
 ````{dropdown} Solutions
-Exercise 1: run `conda install pandas`, then
+Exercise 1:
 
 ```bash
-python -c "import pandas as pd; print(pd.read_csv('data/materials.csv').groupby('structure')['band_gap_eV'].mean())"
+#!/bin/bash
+# Print the number of atoms in each XYZ file
+set -euo pipefail
+
+for f in "$@"
+do
+    echo "$(basename "$f" .xyz) $(head -n 1 "$f")"
+done
+```
+
+```bash
+bash scripts/atoms.sh structures/*.xyz
 ```
 
 ```text
-structure
-diamond       2.416667
-perovskite    3.250000
-rocksalt      8.150000
-rutile        3.000000
-wurtzite      3.830000
-zincblende    1.655000
-Name: band_gap_eV, dtype: float64
+GaAs 8
+MgO 8
+NaCl 8
+Si 8
 ```
 
-The value for wurtzite agrees with the one you calculated with `awk` in Lab 3.
-
-Exercise 2:
+Exercise 2: replace the `sed` and `echo` lines in the loop by
 
 ```bash
-conda create -n test python=3.11
-conda activate test
-python --version
-conda activate materials
-python --version
-conda env remove -n test
+if [ -f "$dir/si.in" ]
+then
+    echo "$dir/si.in exists, not changed"
+else
+    sed "s/LATTICE/$a/" template.in > "$dir/si.in"
+    echo "Created $dir/si.in"
+fi
 ```
 
-Exercise 3: `conda list | grep -v "^#" | wc -l`. The others are dependencies, that is, packages needed by the ones you asked for.
+Exercise 3: add this after the line `out="$1"`.
 
-Exercise 4: `du -sh ~/miniforge3`. The size is usually 2 GB or more. `conda clean --all` removes downloaded archives that are no longer needed.
+```bash
+if [ -e "$out" ]
+then
+    echo "$out already exists, stopping"
+    exit 1
+fi
+```
+
+If you forget the output name, the first log file takes its place. It exists, so the script stops before it can overwrite the file.
+
+Exercise 4: with `-x`, bash prints every command after replacing the variables and before running it. This shows exactly what the script does and is the first thing to try when a script misbehaves.
 ````
 
 ## Dive deeper
 
-- [conda: Managing environments](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)
-- [ASE tutorials](https://wiki.fysik.dtu.dk/ase/)
+- [Loops (Software Carpentry)](https://swcarpentry.github.io/shell-novice/05-loop.html)
+- [ShellCheck](https://www.shellcheck.net): paste a script to have it checked

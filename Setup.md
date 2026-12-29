@@ -79,7 +79,7 @@ The labs use `curl` and `nano`. If one of them is reported as `command not found
 On a shared machine you may not have administrator rights, and `sudo` will not work. Ask the administrator to install what is missing, or use `vi` instead of `nano`. Keep your files in your home directory.
 ```
 
-If you use the Linux computer from another one over the network, connect with SSH first. [Lecture 7](notes/Note7.md) explains how.
+If you use the Linux computer from another one over the network, connect with SSH first. [Lecture 8](notes/Note8.md) explains how.
 
 ## Practice files
 

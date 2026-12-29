@@ -1,194 +1,273 @@
-# Lab 7. Remote Servers
+# Lab 7. Python Environments
 
-In this lab you connect to a Linux server, transfer files and run a job through the PBS scheduler.
+In this lab you install conda, build an environment for materials science, and use it to find the equilibrium lattice parameter from the silicon scan.
 
 ## Learning objectives
 
-- Log in to a server with SSH and set up a key
-- Copy files in both directions
-- Write, submit and monitor a PBS job
+- Install Miniforge in your home directory
+- Create, activate and inspect an environment
+- Run a Python script with the right packages
+- Save an environment to a file
 
-```{admonition} What you need
-:class: note
-Ask your instructor for the server address, your user name and, if needed, the port and queue name. In the commands below replace `username` and `server.example.ac.kr` with your own values. This page does not contain real server details, and you should not publish yours either.
-```
+The downloads need a good internet connection and about 3 GB of free disk space.
 
-Without a server account you can still do the first part of the section on job scripts, which runs on your own computer.
-
-If you did the earlier labs on the server, you already know how to log in and your practice files are already there. Start with the section on keys, and skip the step that sends `linux-lab` to the server.
-
-## Logging in
-
-On your own computer:
+## Do you already have conda?
 
 ```bash
-ssh username@server.example.ac.kr
+conda --version
 ```
 
-If the server uses a special port, add `-p` and the number. Answer `yes` to the question about the fingerprint, then type your password. Nothing appears while you type.
+If this prints a version number, conda is already installed. Do not install it a second time; go straight to the section "Creating an environment". If it prints `command not found`, continue here.
 
-Look around on the server:
+On a server, ask first whether conda is already provided, for example through `module avail`, and whether you may install it in your home directory.
 
-```bash
-hostname
-pwd
-ls
-nproc
-df -h ~
-```
+## Installing Miniforge
 
-If you received a temporary password, change it now with `passwd`, unless your administrator told you to do it in another way. Leave with `exit`.
-
-## Setting up a key
-
-Again on your own computer, check first whether you already have a key.
-
-```bash
-ls ~/.ssh
-```
-
-If you see `id_ed25519` and `id_ed25519.pub`, skip the next command, because it would replace them. Otherwise create a key pair. Press Enter to accept the suggested file name and choose a passphrase.
-
-```bash
-ssh-keygen -t ed25519
-```
-
-Copy the public key to the server. Add `-p` and the port number if you need it.
-
-```bash
-ssh-copy-id username@server.example.ac.kr
-```
-
-Now make a short name for the server. Open the configuration file with `nano ~/.ssh/config` and add:
-
-```text
-Host mylab
-    HostName server.example.ac.kr
-    User username
-    Port 22
-```
-
-Make the file private and test it.
-
-```bash
-chmod 600 ~/.ssh/config
-ssh mylab
-```
-
-SSH now asks for the passphrase of your key instead of the server password.
-
-## Transferring files
-
-Log out, so that you are on your own computer. Send the practice folder to the server.
+Download the installer. The parts in `$( )` insert the name of your system, so the same command works on Linux and Mac.
 
 ```bash
 cd ~
-scp -r linux-lab mylab:
+curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+bash Miniforge3-$(uname)-$(uname -m).sh
 ```
 
-The colon at the end is important. It means your home directory on the server. Without it, `scp` would make a local copy called `mylab`.
+The installer asks some questions:
 
-Check that the files have arrived. SSH can run a single command without opening a session:
+1. Press Enter to read the licence, move to the end with the space bar, and type `yes`.
+2. Press Enter to accept the suggested location, `miniforge3` in your home directory.
+3. Answer `yes` when it asks whether to initialise your shell.
 
-```bash
-ssh mylab ls linux-lab
+Close the terminal and open a new one. The prompt now begins with `(base)`. You can delete the installer with `rm ~/Miniforge3-*.sh`.
+
+```{admonition} If conda is not found in the new terminal
+:class: tip
+Linux and WSL2: run `~/miniforge3/bin/conda init bash`. Mac: run `~/miniforge3/bin/conda init zsh`. Then open a new terminal. On a Mac, stay in the normal zsh shell for this lab and do not type `bash` first.
 ```
 
-## Writing a job script
-
-Create `job.sh` in `linux-lab`. It does a small real task: it finds the lattice parameter with the lowest energy.
+If you do not want `base` to be active in every new terminal, switch this off:
 
 ```bash
-#!/bin/bash
-#PBS -N lattice
-#PBS -l select=1:ncpus=1:mem=1gb
-#PBS -l walltime=00:05:00
-#PBS -j oe
-
-cd "${PBS_O_WORKDIR:-.}"
-
-echo "Start: $(date)"
-awk '/Lattice parameter/ {a = $3} /Total energy/ {print a, $4}' \
-    $(grep -l "Status: CONVERGED" results/*.log) | sort -k2,2n | head -n 1 > best.txt
-sleep 30
-echo "End: $(date)"
+conda config --set auto_activate false
 ```
 
-Two details are worth noting. `${PBS_O_WORKDIR:-.}` means "the value of `PBS_O_WORKDIR`, or the current directory if it is not set", so the script also works without PBS. The line `sleep 30` is there only to give you time to see the job in the queue.
-
-Because `#PBS` lines are comments for bash, you can test the script on your own computer first. This finds most mistakes before you use the cluster. It takes 30 seconds.
+## Creating an environment
 
 ```bash
-cd ~/linux-lab
-bash job.sh
-cat best.txt
+conda create -n materials python=3.12 numpy matplotlib ase
+```
+
+conda lists what it will install and waits. Press Enter to agree. This takes a few minutes. Then activate the environment.
+
+```bash
+conda activate materials
+```
+
+The prompt changes to `(materials)`. Check which Python you are using now, and compare it with the system Python.
+
+```bash
+which python
+python --version
+conda deactivate
+which python3
+conda activate materials
 ```
 
 ```text
-Start: Tue Dec 29 16:14:39 UTC 2026
-End: Tue Dec 29 16:15:09 UTC 2026
-5.45 -43.36971
+/home/student/miniforge3/envs/materials/bin/python
+Python 3.12.16
+/usr/local/bin/python3
 ```
 
-## Submitting the job
-
-If you wrote `job.sh` on your own computer, send it to the server and log in.
+Your paths will differ, but the first must contain `envs/materials`. The last line switches the environment on again.
 
 ```bash
-scp ~/linux-lab/job.sh mylab:linux-lab/
-ssh mylab
+conda env list
 ```
 
-On the server:
+```text
+
+# conda environments:
+#
+# * -> active
+# + -> frozen
+base                     /home/student/miniforge3
+materials            *   /home/student/miniforge3/envs/materials
+```
+
+The star marks the active environment.
+
+## Testing the packages
+
+`python -c` runs one line of Python.
+
+```bash
+python -c "import numpy, ase; print('ASE', ase.__version__)"
+python -c "from ase.build import bulk; print(bulk('Si', cubic=True))"
+```
+
+```text
+ASE 3.30.0
+Atoms(symbols='Si8', pbc=True, cell=[5.43, 5.43, 5.43])
+```
+
+The version may be newer on your computer. The second command builds the same eight-atom silicon cell that the practice files describe.
+
+## A real task
+
+In Lab 4 the lowest energy was at 5.45 Angstrom, but only because that was one of the seven values calculated. The true minimum lies between the points. A fit finds it.
+
+Create `fit.py` in `linux-lab` with nano:
+
+```python
+"""Fit the energy curve of the silicon scan and plot it."""
+import glob
+
+import matplotlib
+matplotlib.use("Agg")  # draw to a file, no window needed
+import matplotlib.pyplot as plt
+import numpy as np
+
+a, energy = [], []
+for name in sorted(glob.glob("results/*.log")):
+    text = open(name).read()
+    if "NOT CONVERGED" in text:
+        print("Skipped", name)
+        continue
+    for line in text.splitlines():
+        if line.startswith("Lattice parameter"):
+            a.append(float(line.split()[2]))
+        if line.startswith("Total energy"):
+            energy.append(float(line.split()[3]))
+
+a = np.array(a)
+energy = np.array(energy)
+
+x = a - a.mean()  # centring the data makes the fit more stable
+curve = np.poly1d(np.polyfit(x, energy, 3))
+fine = np.linspace(x.min(), x.max(), 1001)
+best = fine[np.argmin(curve(fine))] + a.mean()
+print(f"Lowest calculated point: {a[np.argmin(energy)]:.2f} Angstrom")
+print(f"Minimum of the fit:      {best:.3f} Angstrom")
+
+plt.plot(a, energy, "o", label="calculated")
+plt.plot(fine + a.mean(), curve(fine), label="cubic fit")
+plt.xlabel("Lattice parameter (Angstrom)")
+plt.ylabel("Energy (eV)")
+plt.legend()
+plt.savefig("fit.png", dpi=150)
+```
 
 ```bash
 cd ~/linux-lab
-qsub job.sh
+python fit.py
 ```
 
-PBS answers with a job ID. If it complains about a missing or unknown queue, add the line `#PBS -q` followed by the queue name you were given. Watch the job:
-
-```bash
-qstat -u $USER
+```text
+Skipped results/si_5.60.log
+Lowest calculated point: 5.45 Angstrom
+Minimum of the fit:      5.460 Angstrom
 ```
 
-The column S changes from `Q` (waiting) to `R` (running). When the job has finished, it disappears from the list. Then look at the results.
+Look at the plot. On WSL2 run `explorer.exe fit.png`, on a Mac `open fit.png`. If you work on a server, copy the plot first. Run this in a terminal on your own computer, then open the file there:
 
 ```bash
-ls
-cat best.txt
-cat lattice.o*
+scp username@server.example.ac.kr:linux-lab/fit.png .
 ```
 
-The file `lattice.o` followed by the job number contains everything the job printed to the screen.
+```{figure} figures/fit.png
+:width: 65%
 
-## Bringing results home
+The plot written by `fit.py`. The data are synthetic.
+```
 
-On your own computer:
+The line `matplotlib.use("Agg")` matters on servers. They have no screen, so a script that tries to open a window would fail.
+
+## Seeing an environment fail
+
+Leave the environment and run the script with the system Python.
 
 ```bash
-cd ~/linux-lab
-rsync -av mylab:linux-lab/best.txt .
+conda deactivate
+python3 fit.py
+```
+
+Unless NumPy and Matplotlib happen to be installed there, you get a `ModuleNotFoundError`. You will meet this message often, and the first thing to check is the environment. Activate it again before you continue.
+
+```bash
+conda activate materials
+```
+
+## Saving the environment
+
+```bash
+conda env export --from-history > environment.yml
+cat environment.yml
+```
+
+```text
+name: materials
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - ase
+  - matplotlib
+prefix: /home/student/miniforge3/envs/materials
+```
+
+The file lists only what you asked for. The last line, `prefix`, is the location on your computer. It is not needed and can be deleted before you share the file.
+
+Another person, or you on the server, can now build the same environment with one command:
+
+```bash
+conda env create -f environment.yml
 ```
 
 ## Exercises
 
-1. Submit the job again and delete it with `qdel` while it is running. Check with `qstat` that it has gone.
-2. Remove the `cd` line from a copy of the script and submit it. Read the output file of the job. What went wrong?
-3. Use `rsync -avn` to see which files would be transferred from `linux-lab/results/` on the server to your computer, without copying anything.
-4. Find out which queues your cluster has with `qstat -Q`. Ask your instructor which one you should use for short tests.
+1. Install pandas into `materials`. Then print the average band gap for each structure in `data/materials.csv` with a short Python command or script.
+2. Create a second environment called `test` with Python 3.11 only. Show that `python --version` differs between the two, then delete `test`.
+3. Use `conda list` and a pipe to count how many packages `materials` contains. Why are there many more than you asked for?
+4. Find out how much disk space your Miniforge installation uses.
 
-```{dropdown} Solutions
-Exercise 1: `qsub job.sh` prints the job ID, and `qdel` followed by that ID deletes the job.
+````{dropdown} Solutions
+Exercise 1: run `conda install pandas`, then
 
-Exercise 2: the job starts in your home directory, where there is no `results` directory. `grep` reports `No such file or directory`. `awk` therefore has no data to work on, and `best.txt` is created empty, in your home directory instead of `linux-lab`.
-
-Exercise 3: run `rsync -avn mylab:linux-lab/results/ ~/linux-lab/results/`. If the files are the same and have the same dates, no log file is listed. `scp` without `-p` does not keep dates, so the files may be listed even though their contents are equal.
-
-Exercise 4: the answer depends on your cluster. Columns such as `Que` and `Run` show how many jobs are waiting and running in each queue.
+```bash
+python -c "import pandas as pd; print(pd.read_csv('data/materials.csv').groupby('structure')['band_gap_eV'].mean())"
 ```
+
+```text
+structure
+diamond       2.416667
+perovskite    3.250000
+rocksalt      8.150000
+rutile        3.000000
+wurtzite      3.830000
+zincblende    1.655000
+Name: band_gap_eV, dtype: float64
+```
+
+The value for wurtzite agrees with the one you calculated with `awk` in Lab 4.
+
+Exercise 2:
+
+```bash
+conda create -n test python=3.11
+conda activate test
+python --version
+conda activate materials
+python --version
+conda env remove -n test
+```
+
+Exercise 3: `conda list | grep -v "^#" | wc -l`. The others are dependencies, that is, packages needed by the ones you asked for.
+
+Exercise 4: `du -sh ~/miniforge3`. The size is usually 2 GB or more. `conda clean --all` removes downloaded archives that are no longer needed.
+````
 
 ## Dive deeper
 
-- [Introduction to High-Performance Computing (HPC Carpentry)](https://carpentries-incubator.github.io/hpc-intro/)
-- [OpenPBS](https://openpbs.org)
+- [conda: Managing environments](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)
+- [ASE tutorials](https://wiki.fysik.dtu.dk/ase/)

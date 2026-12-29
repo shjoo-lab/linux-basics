@@ -102,6 +102,7 @@
       if (cmd === "cp" && isDir(sn) && !o.r && !o.R && !o.a) { err.push("cp: -r not specified; omitting directory '" + a + "'"); return; }
       if (!isDir(node(st.fs, up(to)))) { err.push(cmd + ": cannot " + (cmd === "cp" ? "create regular file '" + dst + "'" : "move '" + a + "' to '" + dst + "'") + NOFILE); return; }
       if (!mine(to) || (cmd === "mv" && !mine(sp))) { err.push(cmd + ": '" + dst + "': Permission denied"); return; }
+      if (/\/$/.test(dst) && !isDir(dn) && !isDir(sn)) { err.push(cmd + ": cannot " + (cmd === "cp" ? "create regular file '" + dst + "'" : "move '" + a + "' to '" + dst + "'") + ": Not a directory"); return; }
       if (to === sp) { err.push(cmd + ": '" + a + "' and '" + dst + "' are the same file"); return; }
       if (to.indexOf(sp + "/") === 0) { err.push(cmd + ": cannot put a directory into itself"); return; }
       put(st, to, copy(sn));
@@ -316,7 +317,7 @@
         s.forEach(function (t) { w = w.concat(expand(st, t)); });
         var name = w.shift(), piped = k < stages.length - 1 || !!target;
         if (!has(CMD, name)) {
-          res.err.push(/^(awk|sed|man|less|nano|vim|vi|find|tar|du|df|chmod|sudo|python|python3|for)$/.test(name)
+          res.err.push(/^(awk|sed|file|man|history|date|hostname|sleep|less|nano|vim|vi|find|tar|du|df|chmod|sudo|python|python3|for)$/.test(name)
             ? name + " is a real command, but not part of this small practice terminal. Try it in the lab."
             : "bash: " + name + ": command not found");
           data = ""; return;
@@ -336,6 +337,15 @@
   /* ---------- tasks. x: line, before, cwd, out, get(path below linux-lab) ---------- */
   function logs(d) { return isDir(d) ? Object.keys(d).filter(function (k) { return /\.log$/.test(k); }).length : -1; }
   var SETS = {
+    first: { start: HOME, help: "whoami  echo  ls (options -l -a -h -S)  pwd  cd  cat", tasks: [
+      ["Ask who you are: <code>whoami</code>", function (x) { return x.line === "whoami"; }],
+      ["Let the computer say something: <code>echo Hello</code>", function (x) { return /^echo\s+\S/.test(x.line); }],
+      ["List what is here: <code>ls</code>", function (x) { return /^ls$/.test(x.line); }],
+      ["Add an argument: list what is in <code>linux-lab</code>.", function (x) { return /^ls\b/.test(x.line) && /README\.txt/.test(x.out); }],
+      ["Add an option too: show the same list with details.", function (x) { return /^ls\b/.test(x.line) && /^total /.test(x.out) && /README\.txt/.test(x.out); }],
+      ["Make a mistake: type <code>LS</code> in capital letters and read the answer.", function (x) { return /^LS\b/.test(x.line); }],
+      ["Press the up arrow until an earlier command appears, and run it again.", function (x) { return x.again; }]
+    ] },
     move: { start: HOME, help: "pwd  ls (options -l -a -h -S -R)  cd  cat  whoami  echo", tasks: [
       ["Print where you are.", function (x) { return x.line === "pwd"; }],
       ["List what is in this directory.", function (x) { return /^ls\b/.test(x.line) && /linux-lab/.test(x.out); }],
@@ -347,11 +357,13 @@
       ["From there, go to <code>data</code> with one command. Use <code>..</code>", function (x) { return x.before === LAB + "/results" && x.cwd === LAB + "/data" && /\.\./.test(x.line); }],
       ["Go back home.", function (x) { return x.cwd === HOME && x.before !== HOME; }]
     ] },
-    files: { start: LAB, help: "ls  cd  pwd  cat  head  tail  mkdir  cp  mv  rm  rmdir  touch", tasks: [
+    files: { start: LAB, help: "ls  cd  pwd  cat  head  tail  mkdir  rmdir  touch  echo (with > and >>)  cp  mv  rm", tasks: [
       ["Show the last 2 lines of <code>results/si_5.40.log</code>.", function (x) { return /^tail\b/.test(x.line) && /^Total energy = -43\.35900 eV\nStatus: CONVERGED\n$/.test(x.out); }],
-      ["Make a directory called <code>project</code>.", function (x) { return isDir(x.get("project")); }],
-      ["Copy <code>structures/Si.xyz</code> into <code>project</code>.", function (x) { return !!x.get("project/Si.xyz") && !!x.get("structures/Si.xyz"); }],
-      ["Rename the copy to <code>silicon.xyz</code>.", function (x) { return !!x.get("project/silicon.xyz") && x.get("project/Si.xyz") === undefined; }],
+      ["Make <code>project/input</code> with one command. <code>project</code> does not exist yet.", function (x) { return isDir(x.get("project/input")); }],
+      ["Copy <code>structures/Si.xyz</code> into <code>project/input</code>.", function (x) { return !!x.get("project/input/Si.xyz") && !!x.get("structures/Si.xyz"); }],
+      ["Rename the copy to <code>silicon.xyz</code>. It stays in <code>project/input</code>.", function (x) { return !!x.get("project/input/silicon.xyz") && x.get("project/input/Si.xyz") === undefined; }],
+      ["Use <code>echo</code> to write a line into a new file, <code>project/notes.txt</code>.", function (x) { return lines(x.get("project/notes.txt") || "").length >= 1; }],
+      ["Add a second line to it without losing the first.", function (x) { return lines(x.get("project/notes.txt") || "").length >= 2; }],
       ["Copy all <code>.log</code> files from <code>results</code> into <code>project</code> with one command.", function (x) { return logs(x.get("project")) === 7 && logs(x.get("results")) === 7; }],
       ["Use <code>ls</code> to check which files in <code>project</code> match <code>si_5.5*.log</code>.", function (x) { return /^ls\b.*\*/.test(x.line) && /si_5\.50\.log\s+\S*si_5\.55\.log\n$/.test(x.out) && !/5\.4/.test(x.out); }],
       ["Now delete exactly those files.", function (x) { return logs(x.get("project")) === 5 && x.get("project/si_5.50.log") === undefined && x.get("project/si_5.55.log") === undefined; }],
@@ -411,7 +423,7 @@
           if (st.clear) { out.textContent = ""; st.clear = false; }
           if (r.err.length) print(r.err.join("\n"), "pt-err");
           if (r.out) print(r.out.replace(/\n$/, ""), "pt-ans");
-          var x = { line: line, before: before, cwd: st.cwd, out: r.out, get: function (p) { return node(st.fs, LAB + "/" + p); } };
+          var x = { line: line, again: hist.indexOf(line) >= 0 && hist.length > 0, before: before, cwd: st.cwd, out: r.out, get: function (p) { return node(st.fs, LAB + "/" + p); } };
           if (line && done < set.tasks.length && set.tasks[done][1](x)) {
             done++;
             if (done === set.tasks.length) print("All tasks done. Well done!", "pt-ok");
@@ -445,7 +457,7 @@
       var s = [0, 0, 0];
       root.querySelectorAll("input").forEach(function (c) { if (c.checked) s[c.dataset.i] += +c.dataset.v; });
       var l = s.map(function (v) { return what.map(function (w) { return v & w[2] ? w[0] : "-"; }).join(""); }).join("");
-      root.querySelector(".pc-out").innerHTML = "<code>-" + l + "</code> &nbsp; <code>chmod " + s.join("") + " file</code>";
+      root.querySelector(".pc-out").innerHTML = "<code>-" + l + "</code><br><code>chmod " + s.join("") + " file</code><br><code>chmod " + s.map(function (v, i) { return "ugo"[i] + "=" + what.map(function (w) { return v & w[2] ? w[0] : ""; }).join(""); }).join(",") + " file</code>";
     }
     root.addEventListener("change", show); show();
   }

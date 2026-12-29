@@ -15,4 +15,4 @@ This short course introduces the Linux command line for students who will run si
 1. Follow the [Setup](Setup.md) page for your operating system.
 2. Download the practice files, as described at the end of that page.
 
-Lab 7 also needs an account on a remote server with the PBS scheduler. Your instructor will give you the address and user name.
+Lab 8 also needs an account on a remote server with the PBS scheduler. Your instructor will give you the address and user name.

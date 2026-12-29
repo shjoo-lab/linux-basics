@@ -1,134 +1,195 @@
-# Python Environments
+# Shell Scripts
 
 ```{admonition} In this chapter
 :class: tip
-Give each project its own Python, so that installing something new never breaks something old.
+Save your commands in a file, and let the computer repeat them for you.
 ```
 
-## The problem
+## Your first script
 
-::::{grid} 1 1 3 3
+A script is a text file with commands. The shell runs them from top to bottom.
+
+```bash
+#!/bin/bash
+# Show the energy of one calculation
+grep "Total energy" results/si_5.45.log
+```
+
+| Line | Meaning |
+|---|---|
+| `#!/bin/bash` | "Run this with bash". Always the first line |
+| `# ...` | A comment for people. The computer ignores it |
+| the rest | Ordinary commands |
+
+Two ways to run it:
+
+| Command | Needs |
+|---|---|
+| `bash energy.sh` | nothing |
+| `./energy.sh` | `chmod +x energy.sh`, once |
+
+## Variables
+
+Give a value a name, then use it with `$`.
+
+```bash
+mat="Si"
+echo "Material: $mat"
+```
+
+```text
+Material: Si
+```
+
+| Write | Not | Because |
+|---|---|---|
+| `a=5` | `a = 5` | No spaces around `=` |
+| `"$file"` | `$file` | Without quotes, a name with a space falls apart |
+| `"${mat}_new"` | `"$mat_new"` | Braces show where the name ends |
+| `"$mat"` | `'$mat'` | Single quotes print `$mat` literally |
+
+Store the output of a command with `$( )`:
+
+```bash
+n=$(ls results/*.log | wc -l)
+echo "There are $n files"
+```
+
+```text
+There are 7 files
+```
+
+## Make it work for any file
+
+`$1` is the first word you type after the script name.
+
+::::{grid} 1 1 2 2
 :gutter: 2
 
-:::{grid-item-card} Project A
-needs version 1 of a package
+:::{grid-item-card} The script
+```bash
+#!/bin/bash
+grep "Total energy" "$1"
+```
 :::
-:::{grid-item-card} Project B
-needs version 2 of the same package
-:::
-:::{grid-item-card} One Python for both
-Fix one project and the other breaks
+:::{grid-item-card} Use it
+```bash
+bash energy.sh results/si_5.40.log
+```
+
+```text
+Total energy = -43.35900 eV
+```
 :::
 ::::
 
-## The solution: environments
+## Loops: do it for every file
 
-An environment is a separate box with its own Python and its own packages. You switch between boxes.
+```{figure} figures/n5_loop.png
+:width: 90%
 
-```{figure} figures/n6_envs.png
-:width: 85%
-
-`conda activate` chooses the box you work in.
+The loop takes the next file in each round and runs the same commands.
 ```
 
-If a box is broken, delete it and make a new one. Your own files are not inside it.
-
-## conda in five commands
-
-conda makes the boxes and fills them. It does not need `sudo`, so it also works on a server. We install it with [Miniforge](https://github.com/conda-forge/miniforge) in Lab 6.
-
-| Step | Command |
-|---|---|
-| 1. Make a box | `conda create -n materials python=3.12 numpy ase` |
-| 2. Go in | `conda activate materials` |
-| 3. Add a package | `conda install pandas` |
-| 4. See what is inside | `conda list` |
-| 5. Go out | `conda deactivate` |
-
-The prompt shows which box you are in:
+```bash
+for f in results/si_5.3*.log
+do
+    echo "$f"
+    tail -n 1 "$f"
+done
+```
 
 ```text
-(materials) student@laptop:~$
+results/si_5.30.log
+Status: CONVERGED
+results/si_5.35.log
+Status: CONVERGED
 ```
 
-```{admonition} Leave base alone
-:class: warning
-The box called `base` contains conda itself. Do not install your packages there. If `base` breaks, everything breaks.
+```{admonition} Test a loop first
+:class: tip
+Put `echo` in front of a dangerous command: `echo rm "$f"`. The loop then only shows what it would do. Remove `echo` when the list looks right.
 ```
 
-## "No module named ase", but I installed it!
-
-You are probably in the wrong box. Ask which Python you are using:
+## Decisions: if
 
 ```bash
-which python
+if grep -q "Status: CONVERGED" "$f"
+then
+    echo "$f is fine"
+else
+    echo "$f needs attention"
+fi
 ```
 
-| Answer contains | Meaning |
+Common tests. The spaces inside the brackets are necessary.
+
+| Test | True if |
 |---|---|
-| `envs/materials` | Right box |
-| `/usr/bin` | No box is active. Run `conda activate materials` |
+| `[ -f name ]` | The file exists |
+| `[ -d name ]` | The directory exists |
+| `[ "$a" = "$b" ]` | Two texts are equal |
+| `[ "$n" -gt 5 ]` | n is greater than 5 |
 
-## conda or pip?
+## Stop when something fails
 
-| | conda | pip |
-|---|---|---|
-| Installs | Python packages and other programs | Python packages only |
-| Use it | first | for what conda does not have |
-| Command | `conda install name` | `python -m pip install name` |
+By default a script carries on after an error. This can be dangerous:
 
-Always activate your environment before you use pip, and never use `sudo pip`.
+::::{grid} 1 1 2 2
+:gutter: 2
 
-:::{dropdown} What does "externally-managed-environment" mean?
-You tried to install a package into the Python that belongs to the Linux system. Ubuntu refuses, because this could damage the system. Activate an environment and try again.
-:::
-
-:::{dropdown} I have heard of Anaconda, Miniconda and venv
-Anaconda and Miniconda use the same `conda` commands, but by default they download from Anaconda's own collection, whose terms of use restrict some organisations. Miniforge uses the free community collection, conda-forge. Install only one of them.
-
-venv is a smaller tool built into Python. It works with pip only: `python3 -m venv myenv`, then `source myenv/bin/activate`.
-:::
-
-## Share your setup
-
-Write down what is in the box:
-
+:::{grid-item-card} Dangerous
 ```bash
-conda env export --from-history > environment.yml
+cd old_results
+rm *.log
 ```
 
-Build the same box again, here or on another computer:
-
+If `old_results` does not exist, the files **here** are deleted.
+:::
+:::{grid-item-card} Safe
 ```bash
-conda env create -f environment.yml
+cd old_results && rm *.log
 ```
 
-The file lists the packages you asked for. Send it to a friend, or use it to build the same environment on a server. Packages installed with pip are not in this short list, so add them by hand. For a publication, also save the full list with exact versions: leave out `--from-history`.
+`&&` runs the second command only if the first one worked.
+:::
+::::
 
-## On a server
+Start longer scripts with these two lines. The script then stops at most errors and at variables you forgot to set.
 
-| Remember | How |
-|---|---|
-| Is conda already there? | Ask, or try `module avail` |
-| Environments are big | Check with `du -sh ~/miniforge3`, clean with `conda clean --all` |
-| A job does not know your environment | Activate it inside the job script ([Lecture 7](Note7.md)) |
+```bash
+#!/bin/bash
+set -euo pipefail
+```
+
+To see what a script is doing, run it with `bash -x script.sh`.
+
+```{admonition} Key idea
+:class: important
+If you do something three times, write a script. It never forgets a file, and it shows later what you did.
+```
 
 ## Quick check
 
-:::{dropdown} 1. Why not one environment for everything?
-Projects need different versions, and one installation can break another project.
+:::{dropdown} 1. Why does `n = 5` give an error?
+Because of the spaces. The shell looks for a command called `n`. Write `n=5`.
 :::
 
-:::{dropdown} 2. How do you see which environment is active?
-Look at the start of the prompt, or run `which python`.
+:::{dropdown} 2. What do `echo "$HOME"` and `echo '$HOME'` print?
+The first prints your home directory. The second prints the text `$HOME`.
 :::
 
-:::{dropdown} 3. You need NumPy and a package that only pip has. What is the order?
-Activate the environment, install NumPy with conda, then the other package with `python -m pip install`.
+::::{dropdown} 3. Write a loop that prints the first line of every `.xyz` file.
+```bash
+for f in structures/*.xyz
+do
+    head -n 1 "$f"
+done
+```
+::::
+
+:::{dropdown} 4. How do you check a loop before it deletes anything?
+Put `echo` in front of the command.
 :::
 
-:::{dropdown} 4. Your environment is broken. What do you do?
-Delete it with `conda env remove -n name` and build it again. Your files are safe.
-:::
-
-Next: [Lab 6](../labs/Lab6.md), build an environment and fit an energy curve.
+Next: [Lab 6](../labs/Lab6.md), automate a whole set of calculations.

@@ -1,260 +1,316 @@
-# Lab 4. Permissions & Processes
+# Lab 4. Text and Pipes
 
-In this lab you control who can use a file, manage running programs, and adjust your shell to your needs.
+In this lab you search a small materials table and collect energies from simulation output without copying a single number by hand.
 
 ## Learning objectives
 
-- Read and change file permissions
-- Start, list and stop processes
-- Use environment variables and understand `PATH`
-- Make a setting permanent in `.bashrc`
+- Redirect output to files
+- Join commands with pipes
+- Search with `grep`, and handle columns with `sort`, `cut` and `awk`
+- Extract results from many output files at once
 
-## Reading permissions
+## The table
+
+The file `data/materials.csv` lists approximate band gaps and densities. The columns are separated by commas.
 
 ```bash
 cd ~/linux-lab
-mkdir -p practice
-cd practice
-echo 'echo "Hello from $USER"' > hello.sh
-ls -l hello.sh
+head -n 4 data/materials.csv
+wc -l data/materials.csv
 ```
 
 ```text
--rw-rw-r-- 1 student student 24 Dec 29 16:14 hello.sh
+formula,band_gap_eV,density_g_cm3,structure
+Si,1.12,2.33,diamond
+Ge,0.66,5.32,diamond
+C,5.47,3.52,diamond
+16 data/materials.csv
 ```
 
-The owner may read and write the file, but nobody may execute it. The group permissions may differ on your system. Try to run it:
+There are 16 lines: one header and 15 materials.
+
+## Searching with grep
 
 ```bash
-./hello.sh
+grep wurtzite data/materials.csv
+grep -c zincblende data/materials.csv
+grep -v diamond data/materials.csv | head -n 3
 ```
 
 ```text
-bash: ./hello.sh: Permission denied
+GaN,3.40,6.15,wurtzite
+AlN,6.20,3.26,wurtzite
+ZnO,3.30,5.61,wurtzite
+CdS,2.42,4.82,wurtzite
+4
+formula,band_gap_eV,density_g_cm3,structure
+GaAs,1.42,5.32,zincblende
+InP,1.34,4.81,zincblende
 ```
 
-Give yourself execute permission and try again.
+The option `-c` counts, and `-v` shows the lines that do not match.
+
+Patterns can match more than you intend. Compare these two:
 
 ```bash
-chmod u+x hello.sh
-ls -l hello.sh
-./hello.sh
+grep "Si" data/materials.csv
+grep "^Si," data/materials.csv
 ```
 
 ```text
--rwxrw-r-- 1 student student 24 Dec 29 16:14 hello.sh
-Hello from student
+Si,1.12,2.33,diamond
+SiC,2.36,3.21,zincblende
+Si,1.12,2.33,diamond
 ```
 
-## Numeric permissions
+The first also finds silicon carbide. In the second, `^` ties the pattern to the start of the line and the comma marks the end of the formula.
+
+## Building a pipeline
+
+Which wurtzite material has the smallest band gap? Build the answer one step at a time and look at the output after each step.
 
 ```bash
-echo "private data" > secret.txt
-chmod 600 secret.txt
-ls -l secret.txt
-chmod 644 secret.txt
-ls -l secret.txt
+grep wurtzite data/materials.csv | sort -t, -k2,2n
+grep wurtzite data/materials.csv | sort -t, -k2,2n | head -n 1
 ```
 
 ```text
--rw------- 1 student student 13 Dec 29 16:14 secret.txt
--rw-r--r-- 1 student student 13 Dec 29 16:14 secret.txt
+CdS,2.42,4.82,wurtzite
+ZnO,3.30,5.61,wurtzite
+GaN,3.40,6.15,wurtzite
+AlN,6.20,3.26,wurtzite
+CdS,2.42,4.82,wurtzite
 ```
 
-`600` lets only the owner read and write. `644` lets everybody read.
+`-t,` sets the comma as separator and `-k2,2n` sorts by column 2 as a number.
 
-Now remove your own read permission and see what happens.
+How many materials have each structure? Cut out column 4, sort it, and count equal neighbours.
 
 ```bash
-chmod 000 secret.txt
-cat secret.txt
-chmod 600 secret.txt
-cat secret.txt
+tail -n +2 data/materials.csv | cut -d, -f4 | sort | uniq -c
 ```
 
 ```text
-cat: secret.txt: Permission denied
-private data
+      3 diamond
+      1 perovskite
+      2 rocksalt
+      1 rutile
+      4 wurtzite
+      4 zincblende
 ```
 
-You can still change the permissions because you own the file.
+`tail -n +2` means "from line 2 to the end", which removes the header.
 
-## Processes
-
-`sleep` does nothing for a given number of seconds. It is a harmless program to practise on.
-
-Start it in the foreground, wait a moment and stop it with Ctrl + C:
+## Conditions with awk
 
 ```bash
-sleep 100
-```
-
-Now start it in the background. The prompt returns at once, and the shell prints a job number and the process ID (PID).
-
-```bash
-sleep 300 &
-jobs
-ps
-```
-
-Find the PID of `sleep` in the list and stop the process. Replace `12345` with your number.
-
-```bash
-kill 12345
-jobs
-```
-
-Run `jobs` a second time. The job has disappeared from the list.
-
-Look at the whole system with `top`. The busiest processes are at the top. Press `q` to leave.
-
-## How big is this computer?
-
-These commands exist on Linux only. On a Mac, use `sysctl -n hw.ncpu` for the number of cores.
-
-```bash
-nproc
-free -h
-```
-
-The first prints the number of processor cores and the second the memory. This works on both systems and shows the free disk space:
-
-```bash
-df -h ~
-```
-
-## Environment variables
-
-```bash
-echo $HOME
-MATERIAL=Si
-echo "The material is $MATERIAL"
+awk -F, 'NR > 1 && $2 < 1.5 {print $1, $2}' data/materials.csv
 ```
 
 ```text
-/home/student
-The material is Si
+Si 1.12
+Ge 0.66
+GaAs 1.42
+InP 1.34
 ```
 
-A plain variable is known only to the current shell. A program started from it, here a second bash, sees the variable only after `export`.
+This prints the formula and band gap of all materials with a gap below 1.5 eV. `NR > 1` skips the header.
+
+## Extracting energies
+
+Now the task you will meet most often in research. Look at one output file.
 
 ```bash
-bash -c 'echo "Inside: $MATERIAL"'
-export MATERIAL
-bash -c 'echo "Inside: $MATERIAL"'
+cat results/si_5.45.log
 ```
 
 ```text
-Inside:
-Inside: Si
+Synthetic SCF output for teaching
+System: Si  Atoms: 8
+Lattice parameter: 5.45 Angstrom
+
+SCF cycle  1  E = -43.03954 eV  dE = 3.30e-01
+SCF cycle  2  E = -43.31233 eV  dE = 5.74e-02
+SCF cycle  3  E = -43.35974 eV  dE = 9.97e-03
+SCF cycle  4  E = -43.36797 eV  dE = 1.73e-03
+SCF cycle  5  E = -43.36941 eV  dE = 3.01e-04
+SCF cycle  6  E = -43.36966 eV  dE = 5.23e-05
+SCF cycle  7  E = -43.36970 eV  dE = 9.09e-06
+
+Total energy = -43.36971 eV
+Status: CONVERGED
 ```
 
-## PATH
-
-`PATH` is a list of directories. Show it with one directory per line. Your list will be different.
+First check whether all calculations have converged. This should always come before you use the numbers.
 
 ```bash
-echo $PATH | tr ':' '\n'
+grep "Status" results/*.log
 ```
 
 ```text
-/usr/local/bin
-/usr/bin
-/bin
+results/si_5.30.log:Status: CONVERGED
+results/si_5.35.log:Status: CONVERGED
+results/si_5.40.log:Status: CONVERGED
+results/si_5.45.log:Status: CONVERGED
+results/si_5.50.log:Status: CONVERGED
+results/si_5.55.log:Status: CONVERGED
+results/si_5.60.log:Status: NOT CONVERGED
 ```
 
-`which` tells you where a command was found.
+One file did not converge. The energy in it must not be used.
+
+`grep -l` prints only the names of matching files. Collect the energies of the converged runs:
 
 ```bash
-which ls
+grep "Total energy" $(grep -l "Status: CONVERGED" results/*.log)
 ```
 
 ```text
-/usr/bin/ls
+results/si_5.30.log:Total energy = -43.28507 eV
+results/si_5.35.log:Total energy = -43.33144 eV
+results/si_5.40.log:Total energy = -43.35900 eV
+results/si_5.45.log:Total energy = -43.36971 eV
+results/si_5.50.log:Total energy = -43.36553 eV
+results/si_5.55.log:Total energy = -43.34841 eV
 ```
 
-Now make your own command. Put the script into a directory `~/bin` and add that directory to `PATH`.
+The part in `$( )` runs first, and its output becomes the list of files.
+
+Now make a clean table with the lattice parameter and energy. `awk` remembers the lattice parameter when it reads that line, and prints both values when it reaches the energy.
 
 ```bash
-mkdir -p ~/bin
-cp hello.sh ~/bin/hello
-export PATH="$HOME/bin:$PATH"
-cd ~
-hello
+awk '/Lattice parameter/ {a = $3} /Total energy/ {print a, $4}' $(grep -l "Status: CONVERGED" results/*.log) > energies.txt
+cat energies.txt
 ```
 
 ```text
-Hello from student
+5.30 -43.28507
+5.35 -43.33144
+5.40 -43.35900
+5.45 -43.36971
+5.50 -43.36553
+5.55 -43.34841
 ```
 
-It works from every directory, without `./`.
-
-## Making it permanent
-
-The change to `PATH` is lost when you close the terminal. To keep it, make a backup of `~/.bashrc` and open the file. If `cp` reports that the file does not exist, just continue; nano will create it.
+Sort by energy to find the most stable lattice parameter. The most negative number comes first.
 
 ```bash
-cp ~/.bashrc ~/.bashrc.backup
-nano ~/.bashrc
+sort -k2,2n energies.txt | head -n 1
 ```
 
-Go to the end of the file and add these lines:
+```text
+5.45 -43.36971
+```
+
+Seven files are quick to read by eye. The same commands work for seven thousand.
+
+## Replacing text with sed
+
+Make a comma-separated version of the table for a spreadsheet.
 
 ```bash
-export PATH="$HOME/bin:$PATH"
-alias ll='ls -lh'
+sed 's/ /,/' energies.txt > energies.csv
+head -n 2 energies.csv
 ```
 
-Save, leave, and load the file again.
+```text
+5.30,-43.28507
+5.35,-43.33144
+```
+
+## Errors have their own stream
 
 ```bash
-source ~/.bashrc
-ll ~/linux-lab
+ls data nowhere > list.txt
+cat list.txt
+ls data nowhere > list.txt 2> errors.txt
+cat errors.txt
 ```
 
-```{admonition} If something goes wrong
-:class: tip
-A mistake in `.bashrc` can make ordinary commands disappear. Restore the backup using full paths, which do not need `PATH`: `/bin/cp ~/.bashrc.backup ~/.bashrc`. Then open a new terminal.
+```text
+ls: cannot access 'nowhere': No such file or directory
+data:
+materials.csv
+ls: cannot access 'nowhere': No such file or directory
 ```
+
+In the first command the error message still appeared on the screen, because `>` redirects only standard output.
 
 ## Exercises
 
-1. Which numeric permission gives the owner full access and the group read and execute access, with nothing for others? Apply it to `practice/hello.sh` and check it with `ls -l`.
-2. Remove write permission from `practice/secret.txt` for everybody, then try to add a line with `echo "more" >> secret.txt`. What happens?
-3. Start two `sleep 200 &` processes and stop both with one command. Hint: look up `pkill`.
-4. Explain why `hello` worked from your home directory but `hello.sh` would not.
+1. Which material in the table has the highest density? Print only its line.
+2. List the formulas of all oxides, that is, formulas that contain the letter O. Why does a plain `grep O` work here, and when would it fail?
+3. Use `awk` to calculate the average band gap of the wurtzite materials.
+4. How many SCF cycles did each calculation need? Use `grep -c`.
+5. Write the names of files that did not converge to `failed.txt`.
 
 ````{dropdown} Solutions
 Exercise 1:
 
 ```bash
-cd ~/linux-lab/practice
-chmod 750 hello.sh
-ls -l hello.sh
+tail -n +2 data/materials.csv | sort -t, -k3,3nr | head -n 1
 ```
 
 ```text
--rwxr-x--- 1 student student 24 Dec 29 16:14 hello.sh
+GaN,3.40,6.15,wurtzite
 ```
 
 Exercise 2:
 
 ```bash
-chmod a-w secret.txt
-echo "more" >> secret.txt
+cut -d, -f1 data/materials.csv | grep O
 ```
 
 ```text
-bash: secret.txt: Permission denied
+ZnO
+MgO
+TiO2
+SrTiO3
 ```
 
-The system protects the file even from its owner. This is a simple way to protect raw data from accidental changes.
+The pattern would also match other elements that begin with a capital O, such as Os. Cutting out column 1 first avoids matches in other columns.
 
-Exercise 3: `pkill sleep` stops all your processes called sleep. Be careful with it: it matches by name, so it also stops processes you may have forgotten.
+Exercise 3:
 
-Exercise 4: `~/bin` is in `PATH` and contains a file called `hello`. No directory in `PATH` contains `hello.sh`, and the shell does not search the current directory.
+```bash
+awk -F, '$4 == "wurtzite" {sum += $2; n++} END {print sum/n}' data/materials.csv
+```
+
+```text
+3.83
+```
+
+Exercise 4:
+
+```bash
+grep -c "SCF cycle " results/*.log
+```
+
+```text
+results/si_5.30.log:7
+results/si_5.35.log:7
+results/si_5.40.log:7
+results/si_5.45.log:7
+results/si_5.50.log:7
+results/si_5.55.log:7
+results/si_5.60.log:12
+```
+
+The unconverged run stopped at the maximum of 12 cycles. That is why its file is the largest.
+
+Exercise 5:
+
+```bash
+grep -l "NOT CONVERGED" results/*.log > failed.txt
+cat failed.txt
+```
+
+```text
+results/si_5.60.log
+```
 ````
 
 ## Dive deeper
 
-- [Command-line Environment (MIT Missing Semester)](https://missing.csail.mit.edu/2020/command-line/)
+- [Pipes and Filters (Software Carpentry)](https://swcarpentry.github.io/shell-novice/04-pipefilter.html)
+- [regex101](https://regex101.com): test regular expressions with explanations

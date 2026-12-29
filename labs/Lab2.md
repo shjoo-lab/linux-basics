@@ -1,281 +1,179 @@
-# Lab 2. Working with Files
+# Lab 2. Move Around
 
-In this lab you read, copy, move and delete files, and build a tidy project folder.
+In this lab you find your way around the file system using only the keyboard.
 
 ## Learning objectives
 
-- Read text files with `cat`, `less`, `head` and `tail`
-- Create, copy, move and delete files safely
-- Use wildcards to act on many files
-- Edit a file in the terminal, and pack a directory
+- Find out where you are and what is there
+- Move through the directory tree with absolute and relative paths
+- Read the output of `ls -l`
 
-## Reading files
+## Where am I?
 
 ```bash
-cd ~/linux-lab
-cat README.txt
+pwd
 ```
 
 ```text
-Practice files for the Linux Basics course
-
-structures/  small crystal structures in XYZ format
-results/     output of a lattice-parameter scan for silicon
-data/        a table of semiconductors and insulators
-
-The files in results/ are synthetic. They imitate the output of a
-simulation code so that you can practise on them. Do not use the
-energies for research. The values in data/ are approximate.
+/home/student
 ```
 
-The note about synthetic data is important: the energies in this folder are made up for practice.
+When you open a terminal you are in your home directory. On a Mac it is in `/Users` instead of `/home`.
 
-A structure file in XYZ format is also plain text. The first line is the number of atoms, the second a comment, and then follows one line per atom with its coordinates in Angstrom.
+## Looking into a directory
 
 ```bash
-cat structures/NaCl.xyz
+ls -l linux-lab
 ```
 
 ```text
-8
-Sodium chloride, rock salt structure, a = 5.640 Angstrom
-Na    0.0000    0.0000    0.0000
-Na    0.0000    2.8200    2.8200
-Na    2.8200    0.0000    2.8200
-Na    2.8200    2.8200    0.0000
-Cl    2.8200    0.0000    0.0000
-Cl    2.8200    2.8200    2.8200
-Cl    0.0000    0.0000    2.8200
-Cl    0.0000    2.8200    0.0000
+total 16
+-rw-r--r-- 1 student student  402 Dec 29 05:59 README.txt
+drwxr-xr-x 2 student student 4096 Dec 29 05:59 data
+drwxr-xr-x 2 student student 4096 Dec 29 05:59 results
+drwxr-xr-x 2 student student 4096 Dec 29 05:59 structures
 ```
 
-For output files, the end is usually the most interesting part.
+Find a directory and an ordinary file in this list. The first letter of each line tells you which is which.
+
+Names that start with a dot are hidden. The option `-a` shows them.
 
 ```bash
-head -n 3 results/si_5.40.log
-tail -n 2 results/si_5.40.log
+ls -a linux-lab
 ```
 
 ```text
-Synthetic SCF output for teaching
-System: Si  Atoms: 8
-Lattice parameter: 5.40 Angstrom
-Total energy = -43.35900 eV
-Status: CONVERGED
+.  ..  .hidden_note  README.txt  data  results  structures
 ```
 
-Open the same file with `less results/si_5.40.log`, look around, and press `q` to leave.
+The entries `.` and `..` are the directory itself and the one above it.
 
-## Creating and copying
-
-Make a directory for your own work so that the original files stay untouched.
+## Moving around
 
 ```bash
-mkdir -p project/input project/output
-cp structures/Si.xyz project/input
-cp structures/NaCl.xyz project/input/salt.xyz
-ls project/input
-```
-
-```text
-Si.xyz  salt.xyz
-```
-
-In the first copy the target is a directory, so the file keeps its name. In the second the target is a new name.
-
-## Moving and renaming
-
-```bash
-cd project/input
-mv salt.xyz NaCl.xyz
-mkdir old
-mv NaCl.xyz old
+cd linux-lab
+pwd
 ls
-ls old
 ```
 
 ```text
-Si.xyz  old
-NaCl.xyz
+/home/student/linux-lab
+README.txt  data  results  structures
 ```
 
-## Wildcards
-
-Go back to the practice folder. First look at what a pattern matches, then use it.
+Go into `data`, and then directly from there to `results`.
 
 ```bash
-cd ~/linux-lab
-ls results/si_5.3*.log
-ls results/si_5.?5.log
-ls structures/[A-M]*.xyz
+cd data
+pwd
+cd ../results
+pwd
+ls
 ```
 
 ```text
-results/si_5.30.log  results/si_5.35.log
-results/si_5.35.log  results/si_5.45.log  results/si_5.55.log
-structures/GaAs.xyz  structures/MgO.xyz
-```
-
-Now copy all log files in one step.
-
-```bash
-cp results/*.log project/output
-ls project/output
-```
-
-```text
+/home/student/linux-lab/data
+/home/student/linux-lab/results
 si_5.30.log  si_5.40.log  si_5.50.log  si_5.60.log
 si_5.35.log  si_5.45.log  si_5.55.log
 ```
 
-## Deleting
+These files are the output of a calculation at seven lattice parameters. We use them throughout the course.
 
-```{admonition} No undo
-:class: warning
-Files deleted with `rm` are gone. Run `ls` with the same pattern first.
-```
+Three shortcuts save typing. `cd` alone always takes you home, `cd -` goes back to the previous directory, and `cd ..` goes up one level.
 
 ```bash
-cd project/output
-ls si_5.5*.log
-rm si_5.5*.log
-ls
+cd
+pwd
+cd -
 ```
 
 ```text
-si_5.50.log  si_5.55.log
-si_5.30.log  si_5.35.log  si_5.40.log  si_5.45.log  si_5.60.log
+/home/student
+/home/student/linux-lab/results
 ```
 
-To delete a directory with everything in it, add `-r`.
+## The same folder in a window
+
+The files you see in the terminal are ordinary files. Open the practice folder in the graphical file manager and compare.
+
+| System | Command |
+|---|---|
+| Windows (WSL2) | `cd ~/linux-lab`, then `explorer.exe .` |
+| Mac | `open ~/linux-lab` |
+| Linux with a desktop | `xdg-open ~/linux-lab` |
+
+Now create a directory in the terminal and watch it appear in the window.
 
 ```bash
-cd ~/linux-lab/project
-rm -r input/old
-ls input
+mkdir ~/linux-lab/hello
 ```
 
-```text
-Si.xyz
-```
+Remove it again with `rmdir ~/linux-lab/hello` and watch it disappear. On a server without a desktop there is no window to open; skip this step.
 
-## Editing with nano
-
-Create a file that describes your project.
-
-```bash
-nano README.txt
-```
-
-Type a few lines, for example:
-
-```text
-Silicon lattice-parameter scan
-Author: your name
-input/   structure file
-output/  log files
-```
-
-Press Ctrl + O and Enter to save, then Ctrl + X to leave. Check the result.
-
-```bash
-cat README.txt
-```
-
-```text
-Silicon lattice-parameter scan
-Author: your name
-input/   structure file
-output/  log files
-```
-
-## Finding and packing
-
-`find` searches through all subdirectories.
+## Getting lost
 
 ```bash
 cd ~/linux-lab
-find . -name "Si.xyz"
+ls result
+cd README.txt
 ```
 
 ```text
-./structures/Si.xyz
-./project/input/Si.xyz
+ls: cannot access 'result': No such file or directory
+bash: cd: README.txt: Not a directory
 ```
 
-Pack the project into one compressed file and list its contents without unpacking it.
+The first error is a wrong name (`results` has an s). The second comes from trying to enter a file as if it were a directory.
 
-```bash
-tar -czf project.tar.gz project
-tar -tzf project.tar.gz
-```
-
-```text
-project/
-project/input/
-project/input/Si.xyz
-project/README.txt
-project/output/
-project/output/si_5.30.log
-project/output/si_5.45.log
-project/output/si_5.40.log
-project/output/si_5.60.log
-project/output/si_5.35.log
-```
-
-The order of the list may differ on your computer.
+If you do not know where you are, two commands always help: `pwd` shows the place, and `cd` takes you home.
 
 ## Exercises
 
-1. Make a directory `backup` in `linux-lab` and copy the whole `structures` directory into it with one command.
-2. In the copy, rename `Si.xyz` to `silicon.xyz`.
-3. Write a pattern that matches `si_5.40.log`, `si_5.45.log` and no other file in `results`. Test it with `ls`.
-4. Show only line 3 of `results/si_5.50.log`. Hint: `head` and `tail` can be joined with `|`, which is the subject of the next lecture.
-5. Delete `backup` again.
+1. Starting from your home directory, go to `linux-lab/structures` with one command and list its files. Then go to `linux-lab/data` with one command that uses a relative path.
+2. List the files in `/etc` without leaving your current directory.
+3. Which file in `results` is the largest? Let `ls` sort them for you.
+4. There is a hidden file in `linux-lab`. What is its name?
 
 ````{dropdown} Solutions
-Exercises 1 and 2:
+Exercise 1:
 
 ```bash
-cd ~/linux-lab
-mkdir backup
-cp -r structures backup
-mv backup/structures/Si.xyz backup/structures/silicon.xyz
-ls backup/structures
+cd ~/linux-lab/structures
+ls
+cd ../data
+pwd
 ```
 
 ```text
-GaAs.xyz  MgO.xyz  NaCl.xyz  silicon.xyz
+GaAs.xyz  MgO.xyz  NaCl.xyz  Si.xyz
+/home/student/linux-lab/data
 ```
 
-Exercise 3:
+Exercise 2: `ls /etc`. An absolute path works from anywhere.
+
+Exercise 3: `-S` sorts by size, largest first.
 
 ```bash
-ls results/si_5.4*.log
+ls -lS ~/linux-lab/results
 ```
 
 ```text
-results/si_5.40.log  results/si_5.45.log
+total 28
+-rw-r--r-- 1 student student 738 Dec 29 05:59 si_5.60.log
+-rw-r--r-- 1 student student 458 Dec 29 05:59 si_5.30.log
+-rw-r--r-- 1 student student 458 Dec 29 05:59 si_5.35.log
+-rw-r--r-- 1 student student 458 Dec 29 05:59 si_5.40.log
+-rw-r--r-- 1 student student 458 Dec 29 05:59 si_5.45.log
+-rw-r--r-- 1 student student 458 Dec 29 05:59 si_5.50.log
+-rw-r--r-- 1 student student 458 Dec 29 05:59 si_5.55.log
 ```
 
-Exercise 4:
+The largest file belongs to the calculation that needed the most cycles. You will find out why in Lab 4.
 
-```bash
-head -n 3 results/si_5.50.log | tail -n 1
-```
-
-```text
-Lattice parameter: 5.50 Angstrom
-```
-
-Exercise 5:
-
-```bash
-rm -r backup
-```
+Exercise 4: `ls -a ~/linux-lab` shows `.hidden_note`.
 ````
 
 ## Dive deeper
 
-- [Working With Files and Directories (Software Carpentry)](https://swcarpentry.github.io/shell-novice/03-create.html)
-- Type `vimtutor` in the terminal for a 30-minute interactive introduction to vim
+- [Navigating Files and Directories (Software Carpentry)](https://swcarpentry.github.io/shell-novice/02-filedir.html)
