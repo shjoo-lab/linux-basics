@@ -1,2 +1,10 @@
 /* Hide global figure numbers in captions */
 .caption-number { display: none; }
+
+/* Command output: white box with a side line, so it differs from the grey command box */
+.highlight-bash + .highlight-text pre {
+  background: transparent;
+  border: none;
+  border-left: 3px solid #9aa3b2;
+  border-radius: 0;
+}

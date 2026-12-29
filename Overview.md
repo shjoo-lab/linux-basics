@@ -6,7 +6,7 @@ This short course introduces the Linux command line for students who will run si
 
 - Read the lecture note first, then work through the lab with the same number.
 - Labs are done in a real terminal on your own computer. Type the commands yourself rather than copying them; the mistakes you make on the way are part of learning.
-- Grey boxes show what to type. The box below each one shows the output you should see. Dates, user names and process numbers will differ on your computer.
+- Grey boxes show what to type. The text with a line on its left shows the output you should see. Dates, user names and process numbers will differ on your computer.
 - Exercises are at the end of each lab. Try them before opening the solution.
 
 ## Before the first lab
