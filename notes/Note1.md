@@ -75,7 +75,20 @@ Think of a nut. The kernel is the core, and the shell is the layer around it tha
 
 ## Read a line in the terminal
 
-When the shell is ready, it shows a prompt and waits. You type your command after it.
+Open a terminal and you see a short piece of text, with the cursor blinking after it:
+
+```text
+student@laptop:~$
+```
+
+You did not type this. The computer shows it to say: "I am ready. Your turn." This text is called the prompt. You type your command right after it and press Enter. When the command has finished, the prompt appears again.
+
+```{admonition} Not the same as an AI prompt
+:class: note
+In ChatGPT or Claude, the prompt is what **you** write. In a terminal, the prompt is what **the computer** shows before you write.
+```
+
+Here is a complete line, the prompt and a command together:
 
 ```{figure} figures/n1_command.png
 :width: 100%
@@ -212,19 +225,23 @@ Think of the answer first, then open it.
 The terminal is the window. The shell understands the command.
 :::
 
-:::{dropdown} 2. In `ls -l results`, what is `-l`?
+:::{dropdown} 2. You typed a command, but no new prompt appears. What does that mean?
+The command is still running. Wait, or press Ctrl + C to stop it.
+:::
+
+:::{dropdown} 3. In `ls -l results`, what is `-l`?
 An option. It asks for details. `results` is the argument.
 :::
 
-:::{dropdown} 3. You are in `linux-lab/results`. How do you get to `linux-lab/data`?
+:::{dropdown} 4. You are in `linux-lab/results`. How do you get to `linux-lab/data`?
 `cd ../data`, or with an absolute path `cd ~/linux-lab/data`.
 :::
 
-:::{dropdown} 4. You typed `cd Results` and got "No such file or directory". Why?
+:::{dropdown} 5. You typed `cd Results` and got "No such file or directory". Why?
 The directory is called `results`. Upper and lower case are different.
 :::
 
-:::{dropdown} 5. Why is `my results.txt` a bad file name?
+:::{dropdown} 6. Why is `my results.txt` a bad file name?
 The space splits it into two arguments, `my` and `results.txt`. Use `my_results.txt`.
 :::
 
