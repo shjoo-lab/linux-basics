@@ -115,6 +115,24 @@ cd -
 /home/student/linux-lab/results
 ```
 
+## The same folder in a window
+
+The files you see in the terminal are ordinary files. Open the practice folder in the graphical file manager and compare.
+
+| System | Command |
+|---|---|
+| Windows (WSL2) | `cd ~/linux-lab`, then `explorer.exe .` |
+| Mac | `open ~/linux-lab` |
+| Linux with a desktop | `xdg-open ~/linux-lab` |
+
+Now create a directory in the terminal and watch it appear in the window.
+
+```bash
+mkdir ~/linux-lab/hello
+```
+
+Remove it again with `rmdir ~/linux-lab/hello` and watch it disappear. On a server without a desktop there is no window to open; skip this step.
+
 ## Typing less
 
 Try each of these; they are the most useful habits you will learn today.

@@ -2,14 +2,43 @@
 
 ```{admonition} In this chapter
 :class: tip
-What Linux, a terminal and a shell are, how a command is built, how files are organised in a single tree, how to describe a location with a path, and how to find help.
+How a command line differs from a graphical interface, what Linux, a terminal and a shell are, how a command is built, how files are organised in a single tree, how to describe a location with a path, and how to find help.
+```
+
+## Two ways to use a computer
+
+There are two common ways to tell a computer what to do.
+
+In a graphical user interface (GUI) you see windows, icons and menus, and you use a mouse or your finger. Windows, macOS and your phone are normally used this way. In a command-line interface (CLI) you type an instruction as text, press Enter and read the answer as text.
+
+```{figure} figures/n1_gui_cli.png
+:width: 90%
+
+The same folder in a graphical file manager and in a terminal (simplified). Both show the same files on the same disk; only the way of working differs.
+```
+
+| | GUI | CLI |
+|---|---|---|
+| How you work | Click, drag, choose from menus | Type commands |
+| Learning | Easy to start; the options are visible | Harder to start; you must know the commands |
+| Repeating a task | Click through every step again | Run the same command again, or put it in a script |
+| Many files | Slow and easy to miss one | One command can handle thousands |
+| Keeping a record | Difficult to write down what you clicked | The command itself is the record |
+| Remote computers | Needs a fast connection | Works well even over a slow one |
+| Best for | Viewing structures, plots and images; drawing | Running calculations, handling data, automation |
+
+Neither is better in general, and in research you will use both. A typical day might include drawing a structure in a graphical program such as VESTA, running the calculation from the command line, and looking at the plot in a window again.
+
+```{admonition} Worked example: one task, two ways
+:class: note
+You want to copy 200 output files whose names end in `.log` into a folder called `backup`. In a GUI you create the folder, select the files among all the others, copy, open the folder and paste. On the command line you type `mkdir backup` and then `cp *.log backup`. With 2000 files, the commands are exactly the same.
 ```
 
 ## Why the command line?
 
 Linux is a free, open-source operating system. It runs most web servers and practically every supercomputer, so simulation codes in physics, chemistry and materials science are written with Linux in mind.
 
-Most of these machines have no desktop and no mouse. You control them by typing commands. That seems slow at first, but it has three advantages for research. A command can be repeated exactly, so your work is reproducible. A command can be applied to a thousand files as easily as to one. And a command works in the same way on your laptop and on a machine at the other side of the world.
+Most of these machines have no graphical interface at all, so the command line is the only way to use them. Typing seems slow at first, but it has three advantages for research. A command can be repeated exactly, so your work is reproducible. A command can be applied to a thousand files as easily as to one. And a command works in the same way on your laptop and on a machine at the other side of the world.
 
 ## Terminal, shell and kernel
 
@@ -109,16 +138,17 @@ When a command does not work, first run `pwd` and `ls`. Being in the wrong direc
 
 ## Key terms
 
-Operating system, kernel, terminal, shell, bash, prompt, command, option, argument, directory, root directory, home directory, absolute path, relative path, manual page, tab completion.
+Graphical user interface (GUI), command-line interface (CLI), operating system, kernel, terminal, shell, bash, prompt, command, option, argument, directory, root directory, home directory, absolute path, relative path, manual page, tab completion.
 
 ## Check your understanding
 
-1. What is the difference between a terminal and a shell?
-2. In `ls -l results`, which part is the option and which the argument?
-3. You are in `/home/student/linux-lab/results`. Write a relative and an absolute path to `/home/student/linux-lab/data`.
-4. What do `cd ..`, `cd ~` and `cd /` do?
-5. Why is `my results.txt` an inconvenient file name?
-6. A command reports `No such file or directory`, but you are sure that the file exists. What do you check first?
+1. Name one task that is easier in a GUI and one that is easier on the command line, and explain why.
+2. What is the difference between a terminal and a shell?
+3. In `ls -l results`, which part is the option and which the argument?
+4. You are in `/home/student/linux-lab/results`. Write a relative and an absolute path to `/home/student/linux-lab/data`.
+5. What do `cd ..`, `cd ~` and `cd /` do?
+6. Why is `my results.txt` an inconvenient file name?
+7. A command reports `No such file or directory`, but you are sure that the file exists. What do you check first?
 
 ## Further reading
 
