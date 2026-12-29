@@ -1,0 +1,68 @@
+# Command Summary
+
+## Moving around
+
+| Command | What it does |
+|---|---|
+| `pwd` | Print the current directory |
+| `ls`, `ls -l`, `ls -a` | List files; with details; including hidden files |
+| `cd dir`, `cd ..`, `cd ~`, `cd -` | Go to a directory; up one level; home; back to the previous one |
+| `man cmd`, `cmd --help` | Show help |
+
+## Files and directories
+
+| Command | What it does |
+|---|---|
+| `mkdir dir`, `mkdir -p a/b` | Make a directory; make nested directories |
+| `cp a b`, `cp -r dir1 dir2` | Copy a file; copy a directory |
+| `mv a b` | Move or rename |
+| `rm file`, `rm -r dir` | Delete a file; delete a directory. **There is no undo** |
+| `cat f`, `less f` | Print a file; read it page by page (`q` quits) |
+| `head -n 5 f`, `tail -n 5 f`, `tail -f f` | First lines; last lines; follow a growing file |
+| `find . -name "*.log"` | Find files by name |
+| `du -sh dir`, `df -h` | Size of a directory; free disk space |
+| `tar -czf a.tar.gz dir`, `tar -xzf a.tar.gz` | Pack; unpack |
+
+## Text
+
+| Command | What it does |
+|---|---|
+| `grep word f`, `grep -i`, `-v`, `-c`, `-l`, `-r` | Find lines; ignore case; invert; count; list file names; search directories |
+| `wc -l f` | Count lines |
+| `sort -n f`, `sort -t, -k2,2n f` | Sort as numbers; sort a CSV file by column 2 |
+| `uniq -c` | Count repeated neighbouring lines |
+| `cut -d, -f1 f` | Take column 1 of a CSV file |
+| `awk '{print $1, $3}' f` | Print columns 1 and 3 |
+| `sed 's/old/new/g' f` | Replace text in the output |
+| `cmd > f`, `cmd >> f`, `cmd 2> f` | Write output to a file; append; write errors to a file |
+| `cmd1 \| cmd2` | Send the output of one command to the next |
+
+## Permissions, processes, environment
+
+| Command | What it does |
+|---|---|
+| `chmod +x f`, `chmod 750 f` | Make executable; set permissions exactly |
+| `ps -u $USER`, `top` | List your processes; watch the system (`q` quits) |
+| `cmd &`, `jobs`, `fg`, `kill PID` | Run in the background; list; bring back; stop |
+| `echo $VAR`, `export VAR=value` | Show a variable; set it for programs you start |
+| `which cmd` | Show where a command is |
+
+## Remote work
+
+| Command | What it does |
+|---|---|
+| `ssh user@host` | Log in to a server |
+| `scp f user@host:dir/` | Copy a file to a server |
+| `rsync -av dir/ user@host:dir/` | Synchronise a directory |
+| `qsub job.sh`, `qstat -u $USER`, `qdel ID` | Submit, list and delete PBS jobs |
+
+## Keys
+
+| Key | What it does |
+|---|---|
+| Tab | Complete a name |
+| Up / Down | Earlier and later commands |
+| Ctrl + R | Search earlier commands |
+| Ctrl + C | Stop the running command |
+| Ctrl + D | End the input, or log out |
+| Ctrl + A / Ctrl + E | Jump to the start / end of the line |

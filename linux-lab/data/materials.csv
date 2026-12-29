@@ -1,0 +1,16 @@
+formula,band_gap_eV,density_g_cm3,structure
+Si,1.12,2.33,diamond
+Ge,0.66,5.32,diamond
+C,5.47,3.52,diamond
+GaAs,1.42,5.32,zincblende
+InP,1.34,4.81,zincblende
+CdTe,1.50,5.85,zincblende
+SiC,2.36,3.21,zincblende
+GaN,3.40,6.15,wurtzite
+AlN,6.20,3.26,wurtzite
+ZnO,3.30,5.61,wurtzite
+CdS,2.42,4.82,wurtzite
+MgO,7.80,3.58,rocksalt
+NaCl,8.50,2.16,rocksalt
+TiO2,3.00,4.23,rutile
+SrTiO3,3.25,5.12,perovskite

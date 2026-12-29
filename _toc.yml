@@ -1,0 +1,44 @@
+format: jb-book
+root: Overview
+parts:
+- caption: Module Details
+  numbered: false
+  chapters:
+  - file: Setup
+  - file: Syllabus
+  - file: Resources
+- caption: Lecture Notes
+  numbered: false
+  chapters:
+  - file: notes/Note1
+    title: "1. The Shell"
+  - file: notes/Note2
+    title: "2. Working with Files"
+  - file: notes/Note3
+    title: "3. Text and Pipes"
+  - file: notes/Note4
+    title: "4. Permissions & Processes"
+  - file: notes/Note5
+    title: "5. Shell Scripts"
+  - file: notes/Note6
+    title: "6. Remote Servers"
+- caption: Labs
+  numbered: false
+  chapters:
+  - file: labs/Lab1
+    title: "Lab 1. The Shell"
+  - file: labs/Lab2
+    title: "Lab 2. Working with Files"
+  - file: labs/Lab3
+    title: "Lab 3. Text and Pipes"
+  - file: labs/Lab4
+    title: "Lab 4. Permissions & Processes"
+  - file: labs/Lab5
+    title: "Lab 5. Shell Scripts"
+  - file: labs/Lab6
+    title: "Lab 6. Remote Servers"
+- caption: Reference
+  numbered: false
+  chapters:
+  - file: CheatSheet
+    title: "Command Summary"
