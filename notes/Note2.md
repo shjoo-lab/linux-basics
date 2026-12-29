@@ -10,7 +10,7 @@ Find out where your files are, and move around without a mouse.
 You are often not alone on a Linux computer. Each person has an account, and the system keeps their files apart.
 
 ```{figure} figures/n1_users.png
-:width: 90%
+:width: 100%
 
 Windows can have several accounts too. On a server this is the normal case.
 ```
@@ -43,7 +43,7 @@ On a Mac, the user folders are in `/Users` instead of `/home`.
 In Linux, folders are called directories. All of them hang on one tree that starts at `/`. There is no `C:` or `D:`; even a USB stick is just another branch.
 
 ```{figure} figures/n1_tree.png
-:width: 80%
+:width: 100%
 
 The dark boxes show the way to the practice folder.
 ```

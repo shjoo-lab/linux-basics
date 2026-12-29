@@ -124,7 +124,7 @@ The result appears on the screen; the file itself does not change.
 You know `>` and `>>` from [Lecture 3](Note3.md). They work with every command, not only with `echo`.
 
 ```{figure} figures/n3_streams.png
-:width: 85%
+:width: 100%
 
 A command has two outputs. `>` sends the normal one to a file, and `2>` the error messages.
 ```

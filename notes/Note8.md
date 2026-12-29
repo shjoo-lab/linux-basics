@@ -8,7 +8,7 @@ Use a powerful computer that is somewhere else: log in, send files, and run calc
 ## The big picture
 
 ```{figure} figures/n7_cluster.png
-:width: 90%
+:width: 100%
 
 You connect to the login node and hand in a job. The scheduler decides where and when it runs.
 ```
@@ -49,7 +49,7 @@ If a warning says later that the host key has **changed**, stop and ask the admi
 A key is safer than a password and saves typing.
 
 ```{figure} figures/n7_keys.png
-:width: 85%
+:width: 100%
 
 A key pair has two halves. Only the public half goes to the server.
 ```

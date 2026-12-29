@@ -26,7 +26,7 @@ Ubuntu, Rocky Linux and others. The basic commands are the same
 ## GUI and CLI
 
 ```{figure} figures/n1_gui_cli.png
-:width: 90%
+:width: 100%
 
 One folder, two ways to look at it (simplified).
 ```
@@ -50,7 +50,7 @@ Use a GUI to look at structures and plots. Use the CLI to run calculations, hand
 ## What happens when you type a command?
 
 ```{figure} figures/n1_shell.png
-:width: 90%
+:width: 100%
 
 You type `ls`. The command goes to the right, and the answer comes back.
 ```

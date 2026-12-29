@@ -26,7 +26,7 @@ Fix one project and the other breaks
 An environment is a separate box with its own Python and its own packages. You switch between boxes.
 
 ```{figure} figures/n6_envs.png
-:width: 85%
+:width: 100%
 
 `conda activate` chooses the box you work in.
 ```

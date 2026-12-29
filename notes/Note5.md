@@ -43,7 +43,7 @@ For directories the meaning is a little different:
 `ls -l` shows them at the start of each line. Read them in groups of three.
 
 ```{figure} figures/n4_permissions.png
-:width: 80%
+:width: 100%
 
 The owner may do everything, the group may read and run it, and others may do nothing.
 ```

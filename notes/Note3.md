@@ -99,7 +99,7 @@ Status: CONVERGED
 ## Copy and move
 
 ```{figure} figures/n2_cpmv.png
-:width: 80%
+:width: 100%
 
 `cp` leaves two files, `mv` leaves one, `rm` leaves none.
 ```

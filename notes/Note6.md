@@ -86,7 +86,7 @@ Total energy = -43.35900 eV
 ## Loops: do it for every file
 
 ```{figure} figures/n5_loop.png
-:width: 90%
+:width: 100%
 
 The loop takes the next file in each round and runs the same commands.
 ```

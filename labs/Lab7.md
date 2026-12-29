@@ -175,7 +175,7 @@ scp username@server.example.ac.kr:linux-lab/fit.png .
 ```
 
 ```{figure} figures/fit.png
-:width: 65%
+:width: 100%
 
 The plot written by `fit.py`. The data are synthetic.
 ```
