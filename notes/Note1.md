@@ -2,182 +2,216 @@
 
 ```{admonition} In this chapter
 :class: tip
-What Linux is, how a command line differs from a graphical interface, what happens when you type a command, how a command is built, how files are organised in a single tree, how to describe a location with a path, and how to find help.
+Meet Linux, type your first commands, and find your way around the file system.
 ```
 
 ## What is Linux?
 
-Linux is an operating system, the software that manages a computer and lets other programs run on it. Windows and macOS are operating systems too. Linux differs from them in being open source: anyone may read, use and change its code, free of charge.
+Linux is an operating system, like Windows or macOS. It is free, and anyone may read and change its code.
 
-You may not have seen it on a laptop, but it is everywhere else. It runs most web servers and practically every supercomputer, and Android phones are built on its core. Simulation codes in physics, chemistry and materials science are usually written with Linux in mind.
+::::{grid} 1 1 3 3
+:gutter: 2
 
-Linux comes in many versions, called distributions. Ubuntu is common on personal computers, and Rocky Linux is often found on research servers. They look a little different and install software in different ways, but the commands in this course work on all of them.
+:::{grid-item-card} Where is it?
+Web servers, supercomputers, and the core of Android phones
+:::
+:::{grid-item-card} Why do we need it?
+Most simulation codes are written for Linux
+:::
+:::{grid-item-card} Which one?
+Ubuntu, Rocky Linux and others. The basic commands are the same
+:::
+::::
 
 ## GUI and CLI
-
-There are two common ways to tell a computer what to do. In a graphical user interface (GUI) you click icons and menus with a mouse. In a command-line interface (CLI) you type an instruction, press Enter and read the answer as text.
 
 ```{figure} figures/n1_gui_cli.png
 :width: 90%
 
-The same folder in a graphical file manager and in a terminal (simplified). Both show the same files on the same disk; only the way of working differs.
+One folder, two ways to look at it (simplified).
 ```
 
-Everything you do with files in a window has a command that does the same:
+You already know how to do all of this with a mouse:
 
-| Task | GUI | CLI |
+| Task | GUI: click | CLI: type |
 |---|---|---|
-| Open a folder | Double-click it | `cd` |
+| Open a folder | Double-click | `cd` |
 | See what is inside | Look at the window | `ls` |
 | Copy a file | Copy and paste | `cp` |
-| Move or rename a file | Drag it, or choose Rename | `mv` |
-| Delete a file | Drag it to the recycle bin | `rm` (deleted at once, no recycle bin) |
-| Repeat a task for 1000 files | Click many times | One command |
+| Move or rename a file | Drag, or Rename | `mv` |
+| Delete a file | Recycle bin | `rm` (no recycle bin!) |
+| Do it for 1000 files | Click, click, click ... | One command |
 
-The choice does not depend on the operating system. Ubuntu has a graphical desktop, and Windows and macOS have command lines. What is special about Linux is how much can be done from the command line, and that servers are often used in no other way.
-
-## Why the command line?
-
-Typing commands feels slow and unfamiliar at first. For research it is worth learning, for four reasons:
-
-- It works everywhere. Most servers and supercomputers have no graphical interface, and a text connection is quick even over a slow network.
-- It can be repeated. A command can be run again exactly, or saved in a script, so your work is reproducible.
-- It scales. The same command handles one file or a thousand.
-- It leaves a record. The commands you typed show what you did.
-
-A GUI remains the better tool for looking at things, such as a crystal structure or a plot. In research you will use both: draw a structure in a graphical program such as VESTA, run the calculation from the command line, and view the result in a window again.
-
-```{admonition} Worked example: one task, two ways
+```{admonition} Which one is better?
 :class: note
-You want to copy 200 output files whose names end in `.log` into a folder called `backup`. In a GUI you create the folder, select the files among all the others, copy, open the folder and paste. On the command line you type `mkdir backup` and then `cp *.log backup`. With 2000 files, the commands are exactly the same.
+Use a GUI to look at structures and plots. Use the CLI to run calculations, handle many files and work on servers. You will need both.
 ```
 
 ## What happens when you type a command?
 
-Suppose you open a terminal, type `ls` and press Enter. A list of files appears. Three parts of the system worked together to make this happen:
-
-1. The terminal is the window. It passes on what you type and shows the text that comes back. It does not understand commands itself.
-2. The shell is the program inside that window. It reads `ls`, works out what you want, and starts the right program.
-3. The kernel is the core of the operating system. It controls the hardware, and here it reads the list of files from the disk.
-
-The answer then travels back the same way and appears in the window.
-
 ```{figure} figures/n1_shell.png
 :width: 90%
 
-The way of a command and its answer (simplified). The bottom row compares the parts with a restaurant.
+You type `ls`. The command goes to the right, and the answer comes back.
 ```
 
-It works like a restaurant. You sit at a table, which is where you order and where the food arrives. The waiter takes your order and understands what you mean. The kitchen does the work, but you never go in and speak to the cook. In the same way, you talk to the shell, and the shell passes your request on.
+| Part | In one line | In a restaurant |
+|---|---|---|
+| Terminal | The window you type in | The table |
+| Shell | Understands your command and starts the right program | The waiter |
+| Kernel | Controls the computer, for example reads the disk | The kitchen |
 
-```{admonition} What you need to remember
+```{admonition} Remember only this
 :class: important
-The terminal is the window, and the shell is the program in it that understands your commands. You will use both words often. The kernel works in the background, and you will hardly meet it again in this course.
+The terminal is the window. The shell is the program in it that listens to you. Ours is called bash.
 ```
 
-In everyday speech people often say "terminal", "shell" and "command line" as if they were the same thing. That is fine; if somebody asks you to open a terminal or a shell, do the same thing in both cases.
+## The prompt
 
-There are several shells, just as there are several web browsers. This course uses bash, the most common one on Linux. Recent Macs start another one, called zsh. For the basics the two behave almost identically.
-
-When the shell is ready it shows a prompt, such as
+When the shell is ready, it shows a prompt and waits.
 
 ```text
 student@laptop:~$
 ```
 
-This prompt gives the user name, the computer name and the current directory. The `$` means that the shell is waiting for you. In these notes the prompt is left out, and only the command itself is shown.
+| `student` | `laptop` | `~` | `$` |
+|---|---|---|---|
+| who you are | which computer | where you are | ready for a command |
 
-## The anatomy of a command
+## The parts of a command
 
-A command has up to three parts, separated by spaces:
+```{figure} figures/n1_command.png
+:width: 85%
 
-```text
-ls    -l    linux-lab
-|     |     |
-|     |     argument: what to act on
-|     option: how to do it
-command: what to do
+"List the folder linux-lab, with details."
 ```
 
-The command is the name of a program. Options change its behaviour and usually start with a dash. Short options are one letter and can be combined, so `ls -l -a` and `ls -la` are the same. Long options are words with two dashes, such as `--help`. Arguments say what to act on.
+Two rules cause most beginner's errors:
 
-```{admonition} Key idea
-:class: important
-Spaces separate the parts of a command, and upper and lower case are different. `ls -l` works, `ls-l` does not. `Data` and `data` are two different names on Linux.
-```
+| Rule | Works | Does not work |
+|---|---|---|
+| Put spaces between the parts | `ls -l` | `ls-l` |
+| Upper and lower case are different | `ls` | `LS` |
 
-Because spaces have a meaning, avoid them in file names. Use `band_gap.csv` rather than `band gap.csv`. If you meet a name with a space, put it in quotes: `"band gap.csv"`.
+## Where am I? The directory tree
 
-## One tree for all files
-
-Folders are called directories on Linux. All of them belong to a single tree that starts at the root directory, written `/`. There are no drive letters such as `C:`. A USB stick or a network disk simply appears as another branch.
+Folders are called directories in Linux. They all hang on one tree that starts at `/`, the root.
 
 ```{figure} figures/n1_tree.png
 :width: 75%
 
-Part of the directory tree on a Linux system. The dark branch leads from the root to the practice folder.
+The dark boxes show the way to the practice folder. On a Mac, `home` is called `Users`.
 ```
 
-A few directories appear on almost every Linux system. Personal directories are in `/home`, system settings in `/etc`, installed programs in `/usr`, and temporary files in `/tmp`. Your own directory, for example `/home/student`, is your home directory. It is where you start when you open a terminal, and it has a short name: `~`. On a Mac, home directories are in `/Users` instead.
+Three commands are enough to move around:
 
-## Paths
+::::{tab-set}
+:::{tab-item} pwd
+Where am I?
 
-A path describes the location of a file or directory. There are two kinds.
+```bash
+pwd
+```
 
-An absolute path starts from the root and therefore begins with `/`, as in `/home/student/linux-lab/data`. It means the same thing wherever you are.
+```text
+/home/student
+```
+:::
+:::{tab-item} ls
+What is here?
 
-A relative path starts from your current directory. If you are in `/home/student`, the relative path `linux-lab/data` leads to the same place. Relative paths are shorter, but their meaning depends on where you are.
+```bash
+ls linux-lab
+```
 
-Four short names are used all the time:
+```text
+README.txt  data  results  structures
+```
+:::
+:::{tab-item} cd
+Go there. No output means that it worked.
 
-| Symbol | Meaning |
-|---|---|
-| `.` | the current directory |
-| `..` | the directory one level up |
-| `~` | your home directory |
-| `/` | the root directory, and the separator between names |
+```bash
+cd linux-lab
+```
+:::
+::::
 
-Three commands are enough to move around. `pwd` prints the current directory, `ls` lists its contents, and `cd` changes to another directory.
+## Paths: giving directions
 
-```{admonition} Worked example: reading a relative path
+| | Absolute path | Relative path |
+|---|---|---|
+| Starts from | the root `/` | where you are now |
+| Like saying | the full postal address | "two doors down" |
+| Example | `/home/student/linux-lab/data` | `linux-lab/data` |
+
+Four short names save a lot of typing:
+
+| `.` | `..` | `~` | `/` |
+|---|---|---|---|
+| here | one level up | home | root |
+
+```{admonition} Example
 :class: note
-You are in `/home/student/linux-lab/data` and type `cd ../results`. The `..` takes you up to `/home/student/linux-lab`, and `results` takes you down again. You end in `/home/student/linux-lab/results`.
+You are in `linux-lab/data` and type `cd ../results`.
+
+`..` goes up to `linux-lab`, then `results` goes down again.
 ```
 
-## Finding help
+## Try it here
 
-Nobody remembers every option. The manual page of a command is opened with `man`, for example `man ls`. Move with the arrow keys, search by typing `/` followed by a word, and leave with `q`. On Linux most commands also print a shorter summary with `--help`.
+No installation needed. Work through the tasks from top to bottom; a tick appears when one is done. Tab and the up arrow work too.
 
-Two keys save the most typing. Tab completes a command or file name after the first few letters, and if there are several possibilities pressing it twice lists them. The up arrow brings back earlier commands so that you can edit and repeat them. Tab completion also prevents errors: if a name does not complete, it is probably misspelt or you are in the wrong directory.
+```{raw} html
+<div class="practice-terminal"></div>
+<noscript>This exercise needs JavaScript. You can do the same steps in Lab 1.</noscript>
+```
 
-## Reading error messages
+This is only a small imitation with a few commands. Lab 1 does the same in a real terminal.
 
-Errors are normal and usually harmless. Read them; they nearly always say what is wrong.
+## Keys that save time
 
-| Message | Usual cause |
+| Key | What it does |
 |---|---|
-| `command not found` | The command is misspelt or not installed |
-| `No such file or directory` | The path is wrong, or you are in another directory than you think |
-| `Permission denied` | You are not allowed to read, change or run this file |
-| `Is a directory` | The command expected a file |
+| Tab | Completes a name for you |
+| Up arrow | Brings back the last command |
+| Ctrl + C | Stops a command |
 
-When a command does not work, first run `pwd` and `ls`. Being in the wrong directory is the most common beginner's mistake.
+For help, type `man ls`. Press `q` to leave.
 
-## Key terms
+## When something goes wrong
 
-Operating system, open source, distribution, graphical user interface (GUI), command-line interface (CLI), kernel, terminal, shell, bash, prompt, command, option, argument, directory, root directory, home directory, absolute path, relative path, manual page, tab completion.
+Error messages look scary but usually tell you what to do.
 
-## Check your understanding
+| Message | What to check |
+|---|---|
+| `command not found` | Is the command spelt correctly? |
+| `No such file or directory` | Are you in the right place? Try `pwd` and `ls` |
+| `Not a directory` | You tried to `cd` into a file |
+| `Permission denied` | You are not allowed to do this (Lecture 4) |
 
-1. Name one task that is easier in a GUI and one that is easier on the command line, and explain why.
-2. You type `ls` and press Enter. What do the terminal, the shell and the kernel each do?
-3. In `ls -l results`, which part is the option and which the argument?
-4. You are in `/home/student/linux-lab/results`. Write a relative and an absolute path to `/home/student/linux-lab/data`.
-5. What do `cd ..`, `cd ~` and `cd /` do?
-6. Why is `my results.txt` an inconvenient file name?
-7. A command reports `No such file or directory`, but you are sure that the file exists. What do you check first?
+## Quick check
 
-## Further reading
+Think of the answer first, then open it.
 
-- Software Carpentry, [Navigating Files and Directories](https://swcarpentry.github.io/shell-novice/02-filedir.html).
-- W. Shotts, [The Linux Command Line](https://linuxcommand.org/tlcl.php), Part 1.
+:::{dropdown} 1. You type `ls`. Which part is the window, and which part understands the command?
+The terminal is the window. The shell understands the command.
+:::
+
+:::{dropdown} 2. In `ls -l results`, what is `-l`?
+An option. It asks for details. `results` is the argument.
+:::
+
+:::{dropdown} 3. You are in `linux-lab/results`. How do you get to `linux-lab/data`?
+`cd ../data`, or with an absolute path `cd ~/linux-lab/data`.
+:::
+
+:::{dropdown} 4. You typed `cd Results` and got "No such file or directory". Why?
+The directory is called `results`. Upper and lower case are different.
+:::
+
+:::{dropdown} 5. Why is `my results.txt` a bad file name?
+The space splits it into two arguments, `my` and `results.txt`. Use `my_results.txt`.
+:::
+
+Next: [Lab 1](../labs/Lab1.md), the same steps in a real terminal.

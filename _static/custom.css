@@ -8,3 +8,25 @@
   border-left: 3px solid #9aa3b2;
   border-radius: 0;
 }
+
+/* Practice terminal in the lecture notes */
+.pt-tasks li { margin: .15rem 0; opacity: .6; }
+.pt-tasks li.pt-now { opacity: 1; font-weight: 600; }
+.pt-tasks li.pt-done { opacity: 1; }
+.pt-tasks li.pt-done::after { content: " \2713"; color: #3a9a5b; font-weight: 700; }
+.pt-screen {
+  background: #14284b; color: #fff; border-radius: 6px; padding: .8rem 1rem;
+  height: 19rem; overflow-y: auto; cursor: text;
+  font: .85rem/1.55 ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+.pt-out div { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pt-ans { color: #a9c7ee; }
+.pt-hint { color: #b9c1cf; }
+.pt-ok { color: #8fdcab; }
+.pt-line { display: flex; margin: 0; }
+.pt-prompt { white-space: pre; }
+.pt-line input {
+  flex: 1; min-width: 6rem; background: transparent; border: 0; outline: 0; padding: 0;
+  color: inherit; font: inherit; caret-color: #fff;
+}
+.pt-screen:focus-within { box-shadow: 0 0 0 3px rgba(42, 110, 187, .45); }
