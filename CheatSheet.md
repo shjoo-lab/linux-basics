@@ -6,6 +6,7 @@
 |---|---|
 | `pwd` | Print the current directory |
 | `ls`, `ls -l`, `ls -a` | List files; with details; including hidden files |
+| `ls -lh`, `ls -lt`, `ls -lS` | Readable sizes; newest first; largest first |
 | `cd dir`, `cd ..`, `cd ~`, `cd -` | Go to a directory; up one level; home; back to the previous one |
 | `man cmd`, `cmd --help` | Show help |
 

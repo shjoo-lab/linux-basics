@@ -178,24 +178,17 @@ You will work almost only in `home`. The others belong to the system:
 | `/var` | Data that changes all the time, such as logs |
 | `/tmp` | Temporary files. They may be deleted without warning |
 
-:::{dropdown} "Everything is a file". What does that mean?
-Linux treats nearly everything as a file, even a disk or a keyboard. The first letter in `ls -l` tells you the type:
-
-| Letter | Type |
-|---|---|
-| `-` | An ordinary file: text, data or a program |
-| `d` | A directory |
-| `l` | A symbolic link, like a shortcut in Windows |
-| `b`, `c` | A device, such as a disk. You will find these in `/dev` |
-:::
-
 ## Move around
 
-Three commands are enough to move around:
+Think of a building. Each directory is a room, and you are always in exactly one of them. Three commands are all you need:
 
-::::{tab-set}
-:::{tab-item} pwd
-Where am I?
+| Command | Short for | Question it answers |
+|---|---|---|
+| `pwd` | **p**rint **w**orking **d**irectory | Which room am I in? |
+| `ls` | **l**i**s**t | What is in this room? |
+| `cd` | **c**hange **d**irectory | How do I get to another room? |
+
+### pwd: where am I?
 
 ```bash
 pwd
@@ -204,9 +197,8 @@ pwd
 ```text
 /home/student
 ```
-:::
-:::{tab-item} ls
-What is here?
+
+### ls: what is here?
 
 ```bash
 ls linux-lab
@@ -215,17 +207,69 @@ ls linux-lab
 ```text
 README.txt  data  results  structures
 ```
-:::
-:::{tab-item} cd
-Go there. No output means that it worked.
 
-```bash
-cd linux-lab
+Without a name, `ls` shows the directory you are in. Options show more:
+
+| Command | What you get |
+|---|---|
+| `ls -l` | Details: owner, size, date |
+| `ls -a` | All files, also hidden ones. Their names start with a dot |
+| `ls -lh` | Sizes that are easy to read: `4.0K`, `12M`, `3.1G` |
+| `ls -lt` | Newest first |
+| `ls -lS` | Largest first |
+| `ls -R` | Also everything inside the directories |
+
+You can combine the letters in any order: `ls -al` is the same as `ls -a -l`.
+
+```{admonition} The one to remember
+:class: tip
+`ls -lt` answers the question you will ask most often: which file did my calculation write last?
 ```
+
+### Read the output of ls -l
+
+```{figure} figures/n1_ls.png
+:width: 100%
+
+One line for each file. Here `results` is a directory and `README.txt` an ordinary file.
+```
+
+| Column | Meaning |
+|---|---|
+| First letter | The type: `d` is a directory, `-` an ordinary file |
+| `rwxr-xr-x` | Who may read, write and run it (Lecture 4) |
+| Number | Number of links. You can ignore it |
+| Owner and group | Whose file it is |
+| Size | In bytes. Add `-h` for K, M and G |
+| Date and time | When it was last changed |
+| Name | Many terminals show directories in blue |
+
+:::{dropdown} Other letters for the type
+In Linux, nearly everything is treated as a file, even a disk. You will rarely meet the types below.
+
+| Letter | Type |
+|---|---|
+| `l` | A symbolic link, like a shortcut in Windows |
+| `b`, `c` | A device, such as a disk (`b`) or a terminal (`c`). They are in `/dev` |
+| `p`, `s` | A named pipe or a socket, used by programs to talk to each other |
 :::
-::::
+
+### cd: go somewhere
+
+| Command | Where you go |
+|---|---|
+| `cd linux-lab` | Into a directory that is here |
+| `cd /home/student/linux-lab` | To an exact place, from anywhere |
+| `cd ..` | One level up |
+| `cd ~` or only `cd` | Home |
+| `cd /` | To the root directory |
+| `cd -` | Back to where you were before |
+
+`cd` prints nothing when it works. Look at the prompt: it shows the new place.
 
 ## Paths: giving directions
+
+A path tells the computer where something is. There are two ways to say it.
 
 | | Absolute path | Relative path |
 |---|---|---|
@@ -306,7 +350,15 @@ The directory is called `results`. Upper and lower case are different.
 `/home/mina`. For every user, `~` means their own home directory.
 :::
 
-:::{dropdown} 7. Why is `my results.txt` a bad file name?
+:::{dropdown} 7. In `ls -l`, a line starts with `d`. What is it?
+A directory.
+:::
+
+:::{dropdown} 8. A calculation has just written a file, but you forgot its name. How do you find it?
+`ls -lt`. The newest file is at the top.
+:::
+
+:::{dropdown} 9. Why is `my results.txt` a bad file name?
 The space splits it into two arguments, `my` and `results.txt`. Use `my_results.txt`.
 :::
 

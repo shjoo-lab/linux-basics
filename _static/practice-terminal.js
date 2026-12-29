@@ -124,23 +124,44 @@
       return a[0] === "-" ? to + "\n" : "";
     },
     ls: function (st, args, stdin, piped) {
-      var o = flags(args), err = [], loose = [], blocks = [], n = o.names.length ? o.names : ["."];
-      Object.keys(o).forEach(function (k) { if (k.length === 1 && "la1h".indexOf(k) < 0) throw "This practice terminal knows only the options -l and -a of ls."; });
-      function row(name, c) {
-        if (!o.l) return name;
-        return (isDir(c) ? "drwxr-xr-x" : "-rw-r--r--") + " student " + String(isDir(c) ? 4096 : c.length).padStart(5) + " " + name;
+      args = args.filter(function (x) { return !/^--color/.test(x); });
+      var o = flags(args), err = [], loose = {}, blocks = [], n = o.names.length ? o.names : ["."];
+      Object.keys(o).forEach(function (k) { if (k.length === 1 && "la1hSRrt".indexOf(k) < 0) throw "This practice terminal knows only these options of ls: -l -a -h -S -R -r"; });
+      if (o.t) throw "All files here have the same date, so -t has nothing to sort. Try it in the lab.";
+      function size(c) { return isDir(c) ? 4096 : c.length; }
+      function show(c) { var s = size(c); return !o.h || s < 1024 ? String(s) : (Math.ceil(s / 102.4) / 10).toFixed(1) + "K"; }
+      function links(c) { return isDir(c) ? 2 + Object.keys(c).filter(function (k) { return isDir(c[k]); }).length : 1; }
+      function list(m, names, total) {
+        if (o.S) names = names.slice().sort(function (x, y) { return size(m[y]) - size(m[x]) || (x < y ? -1 : 1); });
+        if (o.r) names = names.slice().reverse();
+        if (!o.l) return names.join(o["1"] || piped ? "\n" : "  ");
+        var w = Math.max.apply(null, [0].concat(names.map(function (k) { return show(m[k]).length; })));
+        var sum = names.reduce(function (z, k) { return z + Math.ceil(size(m[k]) / 4096) * 4; }, 0);
+        var wl = Math.max.apply(null, [0].concat(names.map(function (k) { return String(links(m[k])).length; })));
+        return (total ? ["total " + sum + (o.h && sum ? (sum < 10 ? ".0K" : "K") : "")] : []).concat(names.map(function (k) {
+          var c = m[k];
+          return (isDir(c) ? "drwxr-xr-x " : "-rw-r--r-- ") + String(links(c)).padStart(wl) + " student student " + show(c).padStart(w) + " Dec 29 09:00 " + k;
+        })).join("\n");
       }
-      function join(l) { return l.join(o.l || o["1"] || piped ? "\n" : "  "); }
+      function dir(label, d, parent, head) {
+        var m = {}, k = Object.keys(d).sort().filter(function (x) { return o.a || x[0] !== "."; });
+        k.forEach(function (x) { m[x] = d[x]; });
+        if (o.a) { m["."] = d; m[".."] = parent; k = [".", ".."].concat(k); }
+        var body = list(m, k, true);
+        blocks.push((head ? label + ":" + (body ? "\n" : "") : "") + body);
+        if (o.R) Object.keys(d).sort().forEach(function (x) { if (isDir(d[x]) && (o.a || x[0] !== ".")) dir(label + "/" + x, d[x], d, true); });
+      }
+      var dirs = [];
+      n = n.slice().sort();
       n.forEach(function (a) {
-        var t = node(st.fs, resolve(st.cwd, a));
-        if (t === undefined) { err.push("ls: cannot access '" + a + "'" + NOFILE); return; }
-        if (!isDir(t)) { loose.push(row(a, t)); return; }
-        var k = Object.keys(t).sort().filter(function (x) { return o.a || x[0] !== "."; });
-        var l = (o.a ? [row(".", {}), row("..", {})] : []).concat(k.map(function (x) { return row(x, t[x]); }));
-        blocks.push((n.length > 1 ? a + ":\n" : "") + join(l));
+        var p = resolve(st.cwd, a), c = node(st.fs, p);
+        if (c === undefined) err.push("ls: cannot access '" + a + "'" + NOFILE);
+        else if (isDir(c)) dirs.push([a, c, node(st.fs, up(p))]); else loose[a] = c;
       });
-      if (loose.length) blocks.unshift(join(loose));
-      return { out: blocks.length ? blocks.join("\n\n").replace(/\n*$/, "\n").replace(/^\n$/, "") : "", err: err };
+      if (Object.keys(loose).length) blocks.push(list(loose, Object.keys(loose), false));
+      dirs.forEach(function (d) { dir(d[0], d[1], d[2], n.length > 1 || o.R); });
+      var s = blocks.join("\n\n");
+      return { out: s ? s + "\n" : "", err: err };
     },
     cat: function (st, a, i) {
       var r = read(st, "cat", flags(a).names, i);
@@ -315,12 +336,14 @@
   /* ---------- tasks. x: line, before, cwd, out, get(path below linux-lab) ---------- */
   function logs(d) { return isDir(d) ? Object.keys(d).filter(function (k) { return /\.log$/.test(k); }).length : -1; }
   var SETS = {
-    move: { start: HOME, help: "pwd  ls  ls -l  ls -a  cd  cat  whoami  echo", tasks: [
+    move: { start: HOME, help: "pwd  ls (options -l -a -h -S -R)  cd  cat  whoami  echo", tasks: [
       ["Print where you are.", function (x) { return x.line === "pwd"; }],
       ["List what is in this directory.", function (x) { return /^ls\b/.test(x.line) && /linux-lab/.test(x.out); }],
       ["Go into <code>linux-lab</code> and list its contents.", function (x) { return x.cwd === LAB && /^ls\b/.test(x.line) && /results/.test(x.out); }],
       ["Read the file <code>README.txt</code>.", function (x) { return /^cat\b/.test(x.line) && /Practice files/.test(x.out); }],
+      ["A hidden file is here too. Find its name.", function (x) { return /^ls\b/.test(x.line) && /\.hidden_note/.test(x.out); }],
       ["Go into <code>results</code>.", function (x) { return x.cwd === LAB + "/results"; }],
+      ["Which file is the largest? List with details, sorted by size.", function (x) { return /^ls\b.*-\w*S/.test(x.line) && /^total \S+\n\S+ .* si_5\.60\.log\n/.test(x.out); }],
       ["From there, go to <code>data</code> with one command. Use <code>..</code>", function (x) { return x.before === LAB + "/results" && x.cwd === LAB + "/data" && /\.\./.test(x.line); }],
       ["Go back home.", function (x) { return x.cwd === HOME && x.before !== HOME; }]
     ] },
