@@ -1,6 +1,6 @@
 # Syllabus
 
-Six lectures, each paired with a hands-on lab.
+Seven lectures, each paired with a hands-on lab.
 
 ## Schedule
 
@@ -11,7 +11,8 @@ Six lectures, each paired with a hands-on lab.
 | 3. Text and Pipes | Redirection, pipes, `grep`, `sort`, `cut`, `awk`, `sed` | Extract energies from output files |
 | 4. Permissions & Processes | Ownership, `chmod`, processes, environment variables, `PATH` | Control programs and set up your shell |
 | 5. Shell Scripts | Variables, arguments, loops, conditions, safe scripting | Automate a lattice-parameter scan |
-| 6. Remote Servers | SSH, keys, file transfer, clusters, PBS jobs | Submit and monitor a job |
+| 6. Python Environments | Miniforge, conda environments, `pip`, reproducible setups | Build an environment and fit an energy curve |
+| 7. Remote Servers | SSH, keys, file transfer, clusters, PBS jobs | Submit and monitor a job |
 
 ## Learning outcomes
 
@@ -21,8 +22,9 @@ After the course you should be able to
 - manage files and directories safely;
 - search, filter and summarise text output from simulations;
 - write a short script that automates a repeated task;
+- set up and share a Python environment for a project;
 - log in to a remote server, transfer files and run jobs through a scheduler.
 
 ## Choosing what you need
 
-Students who only need Linux for a course can stop after Lecture 5. Students who join a research group and will use a computing cluster should complete all six.
+Students who only need Linux for a course can stop after Lecture 6. Students who join a research group and will use a computing cluster should complete all seven.

@@ -60,7 +60,7 @@ Normally a command runs in the foreground and the prompt returns when it has fin
 
 To stop a process that is not in the foreground, use `kill` with its PID. This politely asks the program to end, so that it can clean up. If it does not react, `kill -9` ends it at once, but files may be left incomplete. Use it only as a last resort.
 
-A background job usually ends when you close the terminal. `nohup command > out.log 2>&1 &` keeps it running after you log out. For long interactive work on a server, `tmux` is better: it keeps a whole terminal session alive, and you can return to it later. For real calculations on a cluster, use the scheduler described in Chapter 6.
+A background job usually ends when you close the terminal. `nohup command > out.log 2>&1 &` keeps it running after you log out. For long interactive work on a server, `tmux` is better: it keeps a whole terminal session alive, and you can return to it later. For real calculations on a cluster, use the scheduler described in Chapter 7.
 
 ## Environment variables
 

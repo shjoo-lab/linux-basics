@@ -11,11 +11,13 @@ There is no required textbook. The notes and labs are self-contained, and the fr
 
 ## Tools
 
+- [Miniforge](https://github.com/conda-forge/miniforge), a small conda installer that uses the community channel conda-forge
 - [explainshell](https://explainshell.com) breaks a command line into parts and explains each one
 - [ShellCheck](https://www.shellcheck.net) finds common mistakes in shell scripts
 
 ## Reference
 
+- [conda user guide](https://docs.conda.io/projects/conda/en/stable/user-guide/index.html)
 - [GNU Coreutils manual](https://www.gnu.org/software/coreutils/manual/)
 - [Bash Reference Manual](https://www.gnu.org/software/bash/manual/)
 - [OpenPBS](https://openpbs.org)

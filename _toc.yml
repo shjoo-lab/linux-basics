@@ -21,7 +21,9 @@ parts:
   - file: notes/Note5
     title: "5. Shell Scripts"
   - file: notes/Note6
-    title: "6. Remote Servers"
+    title: "6. Python Environments"
+  - file: notes/Note7
+    title: "7. Remote Servers"
 - caption: Labs
   numbered: false
   chapters:
@@ -36,7 +38,9 @@ parts:
   - file: labs/Lab5
     title: "Lab 5. Shell Scripts"
   - file: labs/Lab6
-    title: "Lab 6. Remote Servers"
+    title: "Lab 6. Python Environments"
+  - file: labs/Lab7
+    title: "Lab 7. Remote Servers"
 - caption: Reference
   numbered: false
   chapters:

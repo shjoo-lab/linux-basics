@@ -20,7 +20,7 @@ ls -l hello.sh
 ```
 
 ```text
--rw-rw-r-- 1 student student 24 Dec 29 06:03 hello.sh
+-rw-rw-r-- 1 student student 24 Dec 29 16:14 hello.sh
 ```
 
 The owner may read and write the file, but nobody may execute it. The group permissions may differ on your system. Try to run it:
@@ -42,7 +42,7 @@ ls -l hello.sh
 ```
 
 ```text
--rwxrw-r-- 1 student student 24 Dec 29 06:03 hello.sh
+-rwxrw-r-- 1 student student 24 Dec 29 16:14 hello.sh
 Hello from student
 ```
 
@@ -57,8 +57,8 @@ ls -l secret.txt
 ```
 
 ```text
--rw------- 1 student student 13 Dec 29 06:03 secret.txt
--rw-r--r-- 1 student student 13 Dec 29 06:03 secret.txt
+-rw------- 1 student student 13 Dec 29 16:14 secret.txt
+-rw-r--r-- 1 student student 13 Dec 29 16:14 secret.txt
 ```
 
 `600` lets only the owner read and write. `644` lets everybody read.
@@ -234,7 +234,7 @@ ls -l hello.sh
 ```
 
 ```text
--rwxr-x--- 1 student student 24 Dec 29 06:03 hello.sh
+-rwxr-x--- 1 student student 24 Dec 29 16:14 hello.sh
 ```
 
 Exercise 2:

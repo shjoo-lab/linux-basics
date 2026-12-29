@@ -14,4 +14,4 @@ This short course introduces the Linux command line for students who will run si
 1. Follow the [Setup](Setup.md) page to open a Linux or macOS terminal.
 2. Download the practice files, as described at the end of that page.
 
-Lab 6 also needs an account on a Linux server. Your instructor will give you the address and user name.
+Lab 7 also needs an account on a Linux server. Your instructor will give you the address and user name.

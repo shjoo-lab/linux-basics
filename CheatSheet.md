@@ -47,6 +47,19 @@
 | `echo $VAR`, `export VAR=value` | Show a variable; set it for programs you start |
 | `which cmd` | Show where a command is |
 
+## Python environments
+
+| Command | What it does |
+|---|---|
+| `conda create -n name python=3.12 numpy` | Make an environment with packages |
+| `conda activate name`, `conda deactivate` | Switch an environment on; off |
+| `conda install pkg`, `conda list` | Add a package; list packages |
+| `conda env list` | List all environments |
+| `python -m pip install pkg` | Install with pip into the active environment |
+| `conda env export --from-history > environment.yml` | Record the packages you asked for |
+| `conda env create -f environment.yml` | Rebuild an environment from a file |
+| `conda env remove -n name` | Delete an environment |
+
 ## Remote work
 
 | Command | What it does |

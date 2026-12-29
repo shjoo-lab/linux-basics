@@ -1,146 +1,106 @@
-# Remote Servers
+# Python Environments
 
 ```{admonition} In this chapter
 :class: tip
-How to log in to a remote Linux server with SSH, how to copy files to and from it, how a computing cluster is organised, and how to run calculations through the PBS job scheduler.
+Why each project needs its own Python environment, how to create and use one with conda, when to use pip, and how to record an environment so that you and others can rebuild it.
 ```
 
-## Logging in with SSH
+## The problem
 
-SSH (Secure Shell) opens an encrypted connection to another computer and gives you a shell there. You need three things: the address of the server, a user name and a password or key.
+Python itself is only the beginning. Research code depends on packages such as NumPy, Matplotlib and ASE, and each of these depends on others. Sooner or later two projects need different versions of the same package. If there is only one Python on your computer, installing the version for the new project breaks the old one.
 
-```bash
-ssh username@server.example.ac.kr
+There is a second danger. Linux uses its own Python for system tools. Changing the packages of that system Python can damage the operating system, so recent versions of Ubuntu refuse to do it and report an `externally-managed-environment` error. The message is a protection, not a fault. The solution is not to force the installation, but to use an environment.
+
+## What an environment is
+
+An environment is a directory that contains its own Python and its own packages. Activating it puts this directory at the front of `PATH`, so that the command `python` now means the Python inside it. Nothing else changes, which is why you can have many environments side by side and delete one without affecting the others.
+
+```{figure} figures/n6_envs.png
+:width: 85%
+
+Several environments on one computer. Activating an environment decides which Python and which packages the shell uses.
 ```
-
-The address here is only an example; use the one you were given. Some servers listen on a special port, which is set with `-p`, and many can be reached only from the campus network or through a VPN.
-
-At the first connection SSH shows the server's fingerprint and asks whether you trust it. Compare it with the one from your administrator if you can, and answer `yes`. If a warning appears later that the host key has changed, do not ignore it. The server may have been reinstalled, but somebody could also be imitating it. Ask the administrator.
-
-After login the prompt shows the name of the server. Look at it before you type: with several windows open, it is easy to run a command on the wrong machine. `exit` closes the connection.
-
-## SSH keys
-
-Keys are safer and more convenient than passwords. A key pair has two parts. The private key stays on your computer and must never be shared. The public key, whose name ends in `.pub`, is copied to the server. The server uses it to check that you hold the private key, without the key itself ever being sent.
-
-```bash
-ssh-keygen -t ed25519
-ssh-copy-id username@server.example.ac.kr
-```
-
-Protect the private key with a passphrase when `ssh-keygen` asks for one. SSH refuses to use a private key that other users can read, so its permissions must be `600`.
-
-Connection details can be saved in the file `~/.ssh/config` on your own computer:
-
-```text
-Host mylab
-    HostName server.example.ac.kr
-    User username
-    Port 22
-```
-
-After this, `ssh mylab` is enough, and `scp` and `rsync` understand the same short name.
-
-## Transferring files
-
-Run these commands on your own computer, not on the server. The remote side is written as `user@host:path`, and a path without a leading `/` starts from your home directory there.
-
-`scp` works like `cp`:
-
-```bash
-scp input.txt mylab:project/
-scp mylab:project/output.log .
-scp -r structures mylab:project/
-```
-
-The first line sends a file, the second fetches one into the current directory, and the third sends a directory.
-
-`rsync` copies only what has changed and can continue after an interruption, which makes it the better choice for large or repeated transfers. The option `-a` keeps dates and permissions, `-v` lists the files, and `-n` performs a dry run that shows what would happen.
-
-```bash
-rsync -av mylab:project/results/ results/
-```
-
-A slash at the end of the source matters. `results/` means the contents of the directory, and `results` means the directory itself.
-
-## What a cluster looks like
-
-A cluster is a group of computers, called nodes, joined by a fast network. You log in to the login node, which is shared by everyone and meant for light work: editing files, preparing input and submitting jobs. The calculations run on compute nodes. A program called the scheduler decides when and where each one starts.
-
-```{figure} figures/n6_cluster.png
-:width: 90%
-
-The path of a calculation. You connect to the login node, submit a job to the scheduler, and it runs on a compute node when resources are free.
-```
-
-```{admonition} Do not calculate on the login node
-:class: warning
-A heavy calculation on the login node slows down everybody who is logged in. Always submit it as a job. If you are not sure whether something is too heavy, ask first.
-```
-
-## Writing a PBS job script
-
-PBS (Portable Batch System) is one of the common schedulers. Slurm is another; the ideas are the same, but the commands have different names. A PBS job is a shell script with extra lines that start with `#PBS`. Bash sees them as comments, and PBS reads them as requests.
-
-```bash
-#!/bin/bash
-#PBS -N si_test
-#PBS -l select=1:ncpus=4:mem=8gb
-#PBS -l walltime=01:00:00
-#PBS -j oe
-
-cd "$PBS_O_WORKDIR"
-echo "Running on $(hostname)"
-./my_program > output.log
-```
-
-| Line | Meaning |
-|---|---|
-| `-N si_test` | name of the job |
-| `-l select=1:ncpus=4:mem=8gb` | one block of resources with 4 cores and 8 GB of memory |
-| `-l walltime=01:00:00` | maximum run time, here one hour |
-| `-j oe` | put output and errors in one file |
-| `-q name` | queue to use, if your cluster has several |
-
-A job starts in your home directory, not where you submitted it. The variable `PBS_O_WORKDIR` holds the directory of submission, so the `cd` line belongs in nearly every job script.
-
-The `select` form is used by OpenPBS and PBS Professional. Older Torque systems write `-l nodes=1:ppn=4` instead. Queue names and limits differ everywhere, so start from an example that is known to work on your cluster.
-
-```{admonition} Worked example: how much to request
-:class: note
-A test shows that your calculation takes about 40 minutes on 4 cores and uses 5 GB of memory. A sensible request is 4 cores, 8 GB and one hour. If you ask for too little, the scheduler may stop the job before it is finished. If you ask for far too much, it waits longer in the queue and blocks resources that others could use.
-```
-
-## Submitting and watching jobs
-
-`qsub job.sh` submits the script and prints a job ID. `qstat -u $USER` lists your jobs. The column S shows the state: `Q` is waiting in the queue, `R` is running, `H` is held, and `E` means that the job is ending. `qdel` with the job ID removes a job.
-
-With `-j oe`, messages from the job are collected in a file such as `si_test.o1234`, where the number comes from the job ID. If a job ends at once, read this file first. `tail -f output.log` follows the output while the program runs; Ctrl + C stops following without affecting the job.
 
 ```{admonition} Key idea
 :class: important
-Test small, then scale up. Submit one short job, check that the output is right, and only then submit the full set.
+Make one environment for each project or type of work. If something goes wrong, delete the environment and build it again. Your files are not inside it and are not lost.
 ```
 
-## Sharing a server
+## conda and Miniforge
 
-A few rules make life easier for everyone. Do not share your account or your private key. Request only what you need. Check the size of your files with `du -sh` and remove what you no longer need. Copy important results to a second place, because a server disk is not a backup. Finally, when you ask for help, send the job ID, the job script and the exact error message.
+conda is a program that creates environments and installs packages into them. It is popular in science because it installs not only Python packages but also compiled libraries and programs, and it does not need `sudo`. You can therefore use it on a server where you have no administrator rights.
+
+There are several ways to get conda. This course uses Miniforge, a small installer maintained by the community. It takes packages from conda-forge, a free public collection. You may also meet Anaconda and Miniconda. They use the same commands, but by default they download from Anaconda's own collection, whose terms of use restrict some organisations. Install only one of them, because two conda installations on one computer interfere with each other.
+
+## Everyday commands
+
+The commands you need fit on a few lines:
+
+```bash
+conda create -n materials python=3.12 numpy matplotlib ase
+conda activate materials
+conda install pandas
+conda list
+conda deactivate
+```
+
+The first line makes an environment called `materials` with the packages listed. The name of the active environment appears in brackets at the start of the prompt, as in `(materials) student@laptop:~$`. Look at it before you install anything.
+
+After installation you begin in an environment called `base`, which contains conda itself. Do not install your packages there. If `base` is damaged, conda stops working and every environment is affected.
+
+```{admonition} Worked example: which Python am I using?
+:class: note
+A script fails with `ModuleNotFoundError: No module named 'ase'`, although you installed ASE yesterday. Run `which python`. If it prints `/usr/bin/python` or a path in `base`, the environment is not active. After `conda activate materials` it prints a path that contains `envs/materials`, and the script runs.
+```
+
+## conda or pip?
+
+pip is Python's own installer. It takes packages from the Python Package Index (PyPI), which contains many that conda-forge does not. Both can be used together if you follow a simple order: install everything you can with conda first, and use pip afterwards for what is missing.
+
+Write the command as `python -m pip install name`. This uses the pip that belongs to the active Python, so the package cannot end up in the wrong place. Never use `sudo pip`.
+
+Python also has a built-in tool called venv, which makes light environments for pip packages only:
+
+```bash
+python3 -m venv myenv
+source myenv/bin/activate
+```
+
+This is enough for small projects that need only Python packages. On Ubuntu it may first require `sudo apt install python3-venv`.
+
+## Recording an environment
+
+A result can be reproduced only if others know which software produced it. conda can write the contents of an environment to a file:
+
+```bash
+conda env export --from-history > environment.yml
+conda env create -f environment.yml
+```
+
+The first line records the packages you asked for by name, which gives a short file that works on different systems. Without `--from-history`, the file lists every package with its exact version. That is a more precise record, but it often works only on the same type of computer. Packages installed with pip are missing from the short form, so add them by hand. For a publication, keep both files with your scripts.
+
+The second line rebuilds an environment from the file. This is also the easiest way to move your setup from a laptop to a server.
+
+## Environments on a server
+
+Two things are different on a cluster. First, conda environments contain many thousands of small files and can fill your quota. Check with `du -sh ~/miniforge3`, run `conda clean --all` from time to time to remove downloaded archives, and delete environments you no longer use. Second, a job started by the scheduler does not know which environment is active in your terminal. It must be activated in the job script, as shown in Chapter 7.
+
+Ask before you install: many servers already provide conda or Python through the module system.
 
 ## Key terms
 
-SSH, host key, fingerprint, public and private key, passphrase, `scp`, `rsync`, cluster, login node, compute node, scheduler, PBS, job script, walltime, queue.
+Package, dependency, version conflict, environment, activation, conda, channel, conda-forge, Miniforge, `base`, pip, PyPI, venv, `environment.yml`, reproducibility.
 
 ## Check your understanding
 
-1. Which of the two keys is copied to the server, and which must stay private?
-2. On which computer do you run `scp` to download a result?
-3. What is the difference between `rsync -a results mylab:backup/` and `rsync -a results/ mylab:backup/`?
-4. Why should calculations not run on the login node?
-5. A job ends after a few seconds and reports `No such file or directory` for an input file that exists. Which line may be missing?
-6. What happens to a job that reaches its walltime?
+1. Why should you not install packages into the system Python?
+2. What does activating an environment change in `PATH`?
+3. Why is `python -m pip install` safer than `pip install`?
+4. You need NumPy, ASE and a package that exists only on PyPI. In which order do you install them, and with which tools?
+5. What is the difference between `conda env export` with and without `--from-history`?
+6. A script works in your terminal, but as a job it fails with `ModuleNotFoundError`. What is the likely cause?
 
 ## Further reading
 
-- HPC Carpentry, [Introduction to High-Performance Computing](https://hpc-carpentry.github.io/hpc-intro/).
-- [OpenPBS](https://openpbs.org), project website.
-- [OpenSSH manual pages](https://www.openssh.com/manual.html).
+- [conda user guide: Managing environments](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html).
+- [Python documentation: venv](https://docs.python.org/3/library/venv.html).
